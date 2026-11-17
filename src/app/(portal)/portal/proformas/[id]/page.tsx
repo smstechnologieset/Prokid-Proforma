@@ -133,7 +133,7 @@ export default async function PortalProformaPage({ params }: { params: Promise<{
             </ul>
           </Card>
 
-          {proforma.status === "PO_RECEIVED" && proforma.poNumber ? (
+          {["PO_RECEIVED", "COMPLETED"].includes(proforma.status) && proforma.poNumber ? (
             <div className="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800">
               Purchase order {proforma.poNumber} received
               {proforma.poDate ? ` on ${formatDate(proforma.poDate)}` : ""}.
@@ -141,8 +141,10 @@ export default async function PortalProformaPage({ params }: { params: Promise<{
           ) : null}
 
           <p className="text-[11px] leading-relaxed text-slate-500">
-            To accept this proforma, reply to ProKidTek with your purchase order. Questions? Call
-            +251-011-554-08-57 or email prokidtek1@gmail.com.
+            {proforma.status === "SENT" || proforma.status === "VIEWED"
+              ? "To accept this proforma, reply to ProKidTek with your purchase order."
+              : "Questions about this proforma?"}{" "}
+            Call +251-011-554-08-57 or email prokidtek1@gmail.com.
           </p>
         </div>
       </div>
