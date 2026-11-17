@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "prisma generate --schema prisma/schema.active.prisma && next build",
-    "start": "next start",
+    "start": "node server.js",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "db:sync": "node scripts/sync-schema.mjs",

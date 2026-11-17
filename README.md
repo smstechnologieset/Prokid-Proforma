@@ -115,8 +115,7 @@ curl -s "https://your-domain.example/api/cron/expire?token=YOUR_CRON_SECRET"
    - Application mode: `production`
    - Application root: the folder you uploaded to
    - Application URL: the domain/subdomain
-   - Application startup file: `node_modules/next/dist/bin/next` (or a small `server.js` wrapper), with
-     start command `npm run start`
+   - Application startup file: `server.js` (included; a tiny Next.js custom server that respects Passenger's `PORT`)
    - Node version: 20 or 22
 4. **Set environment variables** in the Node.js app UI (or `.env`): the production values from the table
    above, with `DB_PROVIDER="mysql"` and the MySQL `DATABASE_URL`.
