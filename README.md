@@ -119,15 +119,19 @@ curl -s "https://your-domain.example/api/cron/expire?token=YOUR_CRON_SECRET"
    - Node version: 20 or 22
 4. **Set environment variables** in the Node.js app UI: the production values from the table
    above, with `DB_PROVIDER="mysql"` and the MySQL `DATABASE_URL`.
-   Also create a `.env` file in the app root with at least these two lines, because cPanel only
+   Also create a `.env` file in the app root with at least these lines, because cPanel only
    injects the UI variables into the running app, not into the terminal used for the commands below:
 
    ```bash
    DB_PROVIDER="mysql"
    DATABASE_URL="mysql://USER:PASSWORD@127.0.0.1:3306/DATABASE"
+   ADMIN_EMAIL="admin@example.com"
+   ADMIN_NAME="System Administrator"
+   ADMIN_PASSWORD="choose-a-strong-password"
    ```
 
-   URL-encode special characters in the password (`?` → `%3F`, `@` → `%40`, `#` → `%23`, `,` → `%2C`).
+   The seed runs in the terminal, so it reads the admin values from `.env`. URL-encode special
+   characters in the password (`?` → `%3F`, `@` → `%40`, `#` → `%23`, `,` → `%2C`).
 5. **Install and build** from the app's terminal (or the cPanel "Run NPM Install" button):
 
    ```bash
@@ -137,6 +141,18 @@ curl -s "https://your-domain.example/api/cron/expire?token=YOUR_CRON_SECRET"
    ```
 
    `npm run build` runs `prisma generate` against `prisma/schema.active.prisma` first.
+
+   **If `db:push` fails with `max_statement_time exceeded`** (common on shared MySQL), import the
+   schema with phpMyAdmin instead: select the database → **Import** → upload `prisma/init.sql`
+   (regenerate with `npm run db:sql` after schema changes) → **Go**. Then run:
+
+   ```bash
+   npm run setup:existing-db    # db:sync, generate, seed (no introspection)
+   npm run build
+   ```
+
+   The build config caps Next.js at one worker (`experimental.cpus = 1`) because shared accounts
+   often reject the extra processes with `spawn ... EAGAIN`.
 6. **Restart the app** and open the site. Sign in as the seeded admin and change the password immediately.
 7. **Add the cron job** (cPanel → Cron Jobs), daily:
 
