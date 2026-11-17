@@ -117,12 +117,21 @@ curl -s "https://your-domain.example/api/cron/expire?token=YOUR_CRON_SECRET"
    - Application URL: the domain/subdomain
    - Application startup file: `server.js` (included; a tiny Next.js custom server that respects Passenger's `PORT`)
    - Node version: 20 or 22
-4. **Set environment variables** in the Node.js app UI (or `.env`): the production values from the table
+4. **Set environment variables** in the Node.js app UI: the production values from the table
    above, with `DB_PROVIDER="mysql"` and the MySQL `DATABASE_URL`.
+   Also create a `.env` file in the app root with at least these two lines, because cPanel only
+   injects the UI variables into the running app, not into the terminal used for the commands below:
+
+   ```bash
+   DB_PROVIDER="mysql"
+   DATABASE_URL="mysql://USER:PASSWORD@127.0.0.1:3306/DATABASE"
+   ```
+
+   URL-encode special characters in the password (`?` → `%3F`, `@` → `%40`, `#` → `%23`, `,` → `%2C`).
 5. **Install and build** from the app's terminal (or the cPanel "Run NPM Install" button):
 
    ```bash
-   npm ci
+   npm ci --include=dev
    npm run setup      # db:sync, db:push, db:seed
    npm run build
    ```
