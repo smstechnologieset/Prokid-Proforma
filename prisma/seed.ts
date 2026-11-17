@@ -1,6 +1,9 @@
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
+// Keep Prisma's engine thread count low on shared cPanel accounts.
+process.env.TOKIO_WORKER_THREADS ??= "2";
+
 const prisma = new PrismaClient();
 
 const DEFAULT_SETTINGS: Record<string, string> = {

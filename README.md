@@ -125,6 +125,7 @@ curl -s "https://your-domain.example/api/cron/expire?token=YOUR_CRON_SECRET"
    ```bash
    DB_PROVIDER="mysql"
    DATABASE_URL="mysql://USER:PASSWORD@127.0.0.1:3306/DATABASE"
+   TOKIO_WORKER_THREADS="2"
    ADMIN_EMAIL="admin@example.com"
    ADMIN_NAME="System Administrator"
    ADMIN_PASSWORD="choose-a-strong-password"
@@ -141,6 +142,15 @@ curl -s "https://your-domain.example/api/cron/expire?token=YOUR_CRON_SECRET"
    ```
 
    `npm run build` runs `prisma generate` against `prisma/schema.active.prisma` first.
+
+   **On shared cPanel/CloudLinux accounts**, stop the app in the Node.js UI first and cap Node's
+   helper threads, otherwise the seed can panic with `timer has gone away` and the build can fail
+   with `spawn ... EAGAIN`:
+
+   ```bash
+   UV_THREADPOOL_SIZE=1 NODE_OPTIONS=--v8-pool-size=1 npm run setup:existing-db
+   UV_THREADPOOL_SIZE=1 NODE_OPTIONS=--v8-pool-size=1 npm run build
+   ```
 
    **If `db:push` fails with `max_statement_time exceeded`** (common on shared MySQL), import the
    schema with phpMyAdmin instead: select the database → **Import** → upload `prisma/init.sql`
