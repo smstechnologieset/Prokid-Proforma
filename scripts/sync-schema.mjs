@@ -30,7 +30,13 @@ if (!["mysql", "sqlite"].includes(provider)) {
 }
 
 const source = readFileSync(new URL("../prisma/schema.prisma", import.meta.url), "utf8");
-const output = source.replace(/provider\s*=\s*"mysql"/, `provider = "${provider}"`);
+let output = source.replace(/provider\s*=\s*"mysql"/, `provider = "${provider}"`);
+
+// SQLite has no native type attributes and maps String to TEXT, so drop the
+// MySQL-only annotations from the generated copy.
+if (provider === "sqlite") {
+  output = output.replace(/\s+@db\.[A-Za-z]+(?:\([^)]*\))?/g, "");
+}
 
 if (!output.includes(`provider = "${provider}"`)) {
   console.error("Could not find datasource provider to replace.");
