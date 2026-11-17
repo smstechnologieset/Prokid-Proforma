@@ -242,7 +242,8 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
                 for printing.
               </p>
               <p>
-                Proformas are emailed from the company address once SMTP is configured in Settings.
+                Proformas are emailed from the company address once email delivery has been
+                configured by your administrator.
               </p>
             </div>
           </Card>

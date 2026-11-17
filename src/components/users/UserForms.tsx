@@ -3,7 +3,11 @@
 import { useActionState, useState, useTransition } from "react";
 import { Loader2 } from "lucide-react";
 import { Button, Field, Input, Select } from "@/components/ui";
-import { createStaffAction, resetUserInviteAction } from "@/actions/users";
+import {
+  changeUserRoleAction,
+  createStaffAction,
+  resetUserInviteAction,
+} from "@/actions/users";
 
 export function StaffCreateForm() {
   const [state, formAction, pending] = useActionState<
@@ -45,6 +49,29 @@ export function StaffCreateForm() {
         They receive an invite link to set their own password. Email is used if SMTP is configured;
         otherwise copy the link.
       </p>
+    </form>
+  );
+}
+
+export function RoleSelectForm({ userId, role }: { userId: string; role: string }) {
+  const [pending, startTransition] = useTransition();
+
+  return (
+    <form action={changeUserRoleAction}>
+      <input type="hidden" name="userId" value={userId} />
+      <select
+        name="role"
+        defaultValue={role}
+        disabled={pending}
+        className="rounded border border-slate-300 px-2 py-1 text-xs disabled:opacity-60"
+        onChange={(event) => {
+          const form = event.currentTarget.form;
+          if (form) startTransition(() => form.requestSubmit());
+        }}
+      >
+        <option value="SALES">Sales</option>
+        <option value="ADMIN">Admin</option>
+      </select>
     </form>
   );
 }

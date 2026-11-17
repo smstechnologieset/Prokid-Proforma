@@ -4,8 +4,12 @@ import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { formatDateTime } from "@/lib/format";
 import { Card, CardHeader, PageHeader } from "@/components/ui";
-import { StaffCreateForm, ResetInviteButton } from "@/components/users/UserForms";
-import { changeUserRoleAction, setUserActiveAction } from "@/actions/users";
+import {
+  RoleSelectForm,
+  StaffCreateForm,
+  ResetInviteButton,
+} from "@/components/users/UserForms";
+import { setUserActiveAction } from "@/actions/users";
 
 export const dynamic = "force-dynamic";
 
@@ -83,20 +87,7 @@ export default async function StaffUsersPage() {
               </div>
 
               <div className="flex items-center gap-2">
-                {user.id !== admin.id && user.role !== "CLIENT" ? (
-                  <form action={changeUserRoleAction}>
-                    <input type="hidden" name="userId" value={user.id} />
-                    <select
-                      name="role"
-                      defaultValue={user.role}
-                      className="rounded border border-slate-300 px-2 py-1 text-xs"
-                      onChange={(event) => event.currentTarget.form?.requestSubmit()}
-                    >
-                      <option value="SALES">Sales</option>
-                      <option value="ADMIN">Admin</option>
-                    </select>
-                  </form>
-                ) : null}
+                {user.id !== admin.id ? <RoleSelectForm userId={user.id} role={user.role} /> : null}
                 {user.id !== admin.id ? (
                   <form action={setUserActiveAction}>
                     <input type="hidden" name="userId" value={user.id} />
