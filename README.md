@@ -152,7 +152,8 @@ curl -s "https://your-domain.example/api/cron/expire?token=YOUR_CRON_SECRET"
    ```
 
    The build config caps Next.js at one worker (`experimental.cpus = 1`) because shared accounts
-   often reject the extra processes with `spawn ... EAGAIN`.
+   often reject the extra processes with `spawn ... EAGAIN`. If the build still fails at the
+   static-generation step, stop the app in the Node.js UI first, rerun `npm run build`, then start it.
 6. **Restart the app** and open the site. Sign in as the seeded admin and change the password immediately.
 7. **Add the cron job** (cPanel → Cron Jobs), daily:
 
