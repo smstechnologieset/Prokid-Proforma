@@ -12,7 +12,7 @@
     "db:push": "prisma db push --schema prisma/schema.active.prisma",
     "db:seed": "tsx prisma/seed.ts",
     "db:studio": "prisma studio --schema prisma/schema.active.prisma",
-    "db:sql": "prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script > prisma/init.sql",
+    "db:sql": "node scripts/make-init-sql.mjs",
     "setup": "npm run db:sync && npm run db:push && npm run db:seed",
     "setup:existing-db": "npm run db:sync && prisma generate --schema prisma/schema.active.prisma && npm run db:seed"
   },
