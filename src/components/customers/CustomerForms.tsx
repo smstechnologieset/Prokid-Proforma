@@ -1,10 +1,11 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2, Trash2 } from "lucide-react";
 import { Button, Field, Input, Textarea } from "@/components/ui";
 import {
   createCustomerAction,
+  deleteClientUserAction,
   inviteClientUserAction,
   resendInviteAction,
   updateCustomerAction,
@@ -111,6 +112,47 @@ export function ResendInviteButton({ userId }: { userId: string }) {
           ) : null}
         </div>
       ) : null}
+    </div>
+  );
+}
+
+export function DeleteClientButton({
+  userId,
+  name,
+  email,
+}: {
+  userId: string;
+  name: string;
+  email: string;
+}) {
+  const [pending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+
+  return (
+    <div className="text-right">
+      <button
+        type="button"
+        disabled={pending}
+        title="Delete portal login"
+        onClick={() => {
+          if (
+            !confirm(
+              `Delete the portal login for ${name} (${email}) permanently?\n\nThis cannot be undone. The customer record and proformas are not affected.`,
+            )
+          ) {
+            return;
+          }
+          setError(null);
+          startTransition(async () => {
+            const result = await deleteClientUserAction(userId);
+            if (result.error) setError(result.error);
+          });
+        }}
+        className="rounded p-1 text-slate-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-40"
+      >
+        <Trash2 className="h-3.5 w-3.5" />
+      </button>
+      {error ? <p className="mt-1 max-w-[180px] text-[10px] text-red-600">{error}</p> : null}
     </div>
   );
 }

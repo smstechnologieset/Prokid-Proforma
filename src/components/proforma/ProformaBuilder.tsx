@@ -644,12 +644,12 @@ export function ProformaBuilder({
 
               <div>
                 <span className="label">VAT treatment</span>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-3 gap-2">
                   <button
                     type="button"
                     onClick={() => setVatMode("EXCLUSIVE")}
                     className={cx(
-                      "rounded-lg border px-3 py-2 text-xs font-semibold",
+                      "rounded-lg border px-2 py-2 text-xs font-semibold",
                       vatMode === "EXCLUSIVE"
                         ? "border-brand-500 bg-brand-50 text-brand-700"
                         : "border-slate-200 text-slate-600 hover:bg-slate-50",
@@ -661,13 +661,25 @@ export function ProformaBuilder({
                     type="button"
                     onClick={() => setVatMode("INCLUSIVE")}
                     className={cx(
-                      "rounded-lg border px-3 py-2 text-xs font-semibold",
+                      "rounded-lg border px-2 py-2 text-xs font-semibold",
                       vatMode === "INCLUSIVE"
                         ? "border-brand-500 bg-brand-50 text-brand-700"
                         : "border-slate-200 text-slate-600 hover:bg-slate-50",
                     )}
                   >
                     Prices include VAT
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setVatMode("NONE")}
+                    className={cx(
+                      "rounded-lg border px-2 py-2 text-xs font-semibold",
+                      vatMode === "NONE"
+                        ? "border-brand-500 bg-brand-50 text-brand-700"
+                        : "border-slate-200 text-slate-600 hover:bg-slate-50",
+                    )}
+                  >
+                    VAT not included
                   </button>
                 </div>
               </div>
@@ -710,7 +722,11 @@ export function ProformaBuilder({
                 label={vatMode === "INCLUSIVE" ? "Subtotal (excl. VAT)" : "Subtotal"}
                 value={money(totals.subtotal)}
               />
-              <Row label={`VAT (${vatRate}%)`} value={money(totals.vatAmount)} />
+              {vatMode === "NONE" ? (
+                <Row label="VAT" value="Not included" />
+              ) : (
+                <Row label={`VAT (${vatRate}%)`} value={money(totals.vatAmount)} />
+              )}
               <div className="mt-3 flex items-center justify-between border-t border-slate-200 pt-3">
                 <span className="text-sm font-semibold text-slate-700">Total</span>
                 <span className="text-lg font-bold tabular-nums text-slate-900">
@@ -720,7 +736,9 @@ export function ProformaBuilder({
               <p className="pt-1 text-[11px] leading-relaxed text-slate-500">
                 {vatMode === "INCLUSIVE"
                   ? `Prices entered already include ${vatRate}% VAT.`
-                  : `${vatRate}% VAT is added on top of the entered prices.`}
+                  : vatMode === "NONE"
+                    ? "VAT is not included in this proforma."
+                    : `${vatRate}% VAT is added on top of the entered prices.`}
               </p>
             </div>
             <div className="border-t border-slate-200 p-4">

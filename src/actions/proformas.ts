@@ -10,7 +10,6 @@ import { computeTotals, createProformaRecord, isEditable, type VatMode } from "@
 import { getSettings, settingNumber } from "@/lib/settings";
 import { companyFromSettings, customerSnapshot } from "@/lib/company";
 import { appUrl, renderTemplate, sendMail, smtpConfigured } from "@/lib/email";
-import { moneyWithCurrency, num } from "@/lib/money";
 import { buildPdfInput } from "@/lib/pdf/load";
 import { renderProformaPdf } from "@/lib/pdf/render";
 
@@ -31,7 +30,7 @@ const inputSchema = z.object({
   customerId: z.string().min(1, "Choose a customer"),
   issueDate: z.string().min(1),
   validUntil: z.string().min(1),
-  vatMode: z.enum(["INCLUSIVE", "EXCLUSIVE"]),
+  vatMode: z.enum(["INCLUSIVE", "EXCLUSIVE", "NONE"]),
   proformaDiscountType: z.enum(["NONE", "PERCENT", "AMOUNT"]).optional(),
   proformaDiscountValue: z.coerce.number().min(0).optional(),
   currency: z.string().default("ETB"),
@@ -222,7 +221,6 @@ export async function sendProformaAction(
   const vars = {
     ref: proforma.refNumber,
     date: proforma.issueDate.toLocaleDateString("en-GB"),
-    total: moneyWithCurrency(num(proforma.total), proforma.currency),
     validUntil: proforma.validUntil.toLocaleDateString("en-GB"),
     contact: contact?.name || proforma.customer.name,
     portalUrl: appUrl("/portal"),
@@ -234,10 +232,24 @@ export async function sendProformaAction(
     settings["email.subjectTemplate"] || "Proforma {{ref}} from ProKidTek",
     vars,
   );
-  let body = renderTemplate(settings["email.bodyTemplate"] || "", vars);
+  const bodyTemplate = (settings["email.bodyTemplate"] || "").replace(
+    /\s+for\s+\{\{total\}\}/gi,
+    "",
+  );
+  let body = renderTemplate(bodyTemplate, vars);
 
   if (contact?.inviteToken) {
     body += `\n\nSet up your client portal password: ${appUrl(`/accept-invite?token=${contact.inviteToken}`)}`;
+  }
+
+  const poEmail = settings["po.email"] || "prokidtek1@gmail.com";
+  const poPhones = (settings["po.phones"] || "")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  body += `\n\nTo send your purchase order, reply to this email or email ${poEmail}.`;
+  if (poPhones.length) {
+    body += `\nOr call:\n${poPhones.join("\n")}`;
   }
 
   try {
@@ -246,6 +258,7 @@ export async function sendProformaAction(
       to: toEmail,
       subject,
       text: body,
+      replyTo: poEmail,
       attachments: [
         { filename: `${proforma.refNumber.replace(/[^\w.-]+/g, "-")}.pdf`, content: pdf, contentType: "application/pdf" },
       ],

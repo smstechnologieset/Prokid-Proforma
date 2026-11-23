@@ -8,6 +8,7 @@ import {
   type BuilderInitial,
   type BuilderLine,
 } from "@/components/proforma/ProformaBuilder";
+import type { VatMode } from "@/lib/totals";
 
 export const dynamic = "force-dynamic";
 
@@ -57,7 +58,9 @@ export default async function EditProformaPage({ params }: { params: Promise<{ i
     customerName: "",
     issueDate: toDateInput(proforma.issueDate),
     validUntil: toDateInput(proforma.validUntil),
-    vatMode: proforma.vatMode === "INCLUSIVE" ? "INCLUSIVE" : "EXCLUSIVE",
+    vatMode: (["INCLUSIVE", "EXCLUSIVE", "NONE"].includes(proforma.vatMode)
+      ? proforma.vatMode
+      : "EXCLUSIVE") as VatMode,
     proformaDiscountType:
       (proforma.proformaDiscountType as "PERCENT" | "AMOUNT" | null) ?? "NONE",
     proformaDiscountValue: proforma.proformaDiscountValue

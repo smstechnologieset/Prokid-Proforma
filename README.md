@@ -164,14 +164,19 @@ curl -s "https://your-domain.example/api/cron/expire?token=YOUR_CRON_SECRET"
    The build config caps Next.js at one worker (`experimental.cpus = 1`) because shared accounts
    often reject the extra processes with `spawn ... EAGAIN`. If the build still fails at the
    static-generation step, stop the app in the Node.js UI first, rerun `npm run build`, then start it.
-6. **Restart the app** and open the site. Sign in as the seeded admin and change the password immediately.
-7. **Add the cron job** (cPanel → Cron Jobs), daily:
+6. **Apply the settings upgrade** (once, for the November 2026 release). In phpMyAdmin, select the
+   database → **Import** → upload `prisma/upgrade-2026-11.sql` → **Go**. It adds the purchase-order
+   email and phone settings and removes the total from the old default client email template. It is
+   safe to run more than once. If the email body was customised, remove `{{total}}` manually in
+   **Settings → Email template**.
+7. **Restart the app** and open the site. Sign in as the seeded admin and change the password immediately.
+8. **Add the cron job** (cPanel → Cron Jobs), daily:
 
    ```
    curl -s "https://your-domain.example/api/cron/expire?token=YOUR_CRON_SECRET"
    ```
 
-8. **Upload real assets.** Replace `public/prokidtek-logo.png` and `public/brands/*.png` with the highest
+9. **Upload real assets.** Replace `public/prokidtek-logo.png` and `public/brands/*.png` with the highest
    resolution originals. The PDF renders images from `process.cwd()/public`, so the app must run with the
    project root as its working directory.
 

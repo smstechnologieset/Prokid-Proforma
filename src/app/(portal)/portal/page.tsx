@@ -5,6 +5,7 @@ import { prisma } from "@/lib/db";
 import { money } from "@/lib/money";
 import { formatDate } from "@/lib/format";
 import { Card, CardHeader, EmptyState } from "@/components/ui";
+import { ClickableListItem } from "@/components/ClickableRows";
 import { StatusBadge } from "@/components/StatusBadge";
 import { statusMeta } from "@/lib/totals";
 
@@ -77,7 +78,11 @@ export default async function PortalPage() {
         ) : (
           <ul className="divide-y divide-slate-100">
             {proformas.map((proforma) => (
-              <li key={proforma.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-4">
+              <ClickableListItem
+                key={proforma.id}
+                href={`/portal/proformas/${proforma.id}`}
+                className="flex flex-wrap items-center justify-between gap-3 px-4 py-4"
+              >
                 <div>
                   <Link
                     href={`/portal/proformas/${proforma.id}`}
@@ -103,7 +108,7 @@ export default async function PortalPage() {
                     <Download className="h-4 w-4" />
                   </a>
                 </div>
-              </li>
+              </ClickableListItem>
             ))}
           </ul>
         )}

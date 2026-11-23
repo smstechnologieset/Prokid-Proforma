@@ -20,6 +20,7 @@ export type ProformaPdfInput = {
   company: CompanyInfo;
   customer: CustomerInfo;
   branding: { brandStrip: string[] };
+  poEmail?: string | null;
   proforma: {
     refNumber: string;
     issueDate: Date | string;
@@ -75,6 +76,7 @@ export async function renderProformaPdf(input: ProformaPdfInput): Promise<Buffer
       total: num(input.proforma.total),
     },
     items,
+    poEmail: input.poEmail,
     logoBuffer,
     brandBuffers,
   };

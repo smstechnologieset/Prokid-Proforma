@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/auth";
 import { formatDateTime } from "@/lib/format";
 import { Card, CardHeader, PageHeader } from "@/components/ui";
 import {
+  DeleteStaffButton,
   RoleSelectForm,
   StaffCreateForm,
   ResetInviteButton,
@@ -18,7 +19,9 @@ export default async function StaffUsersPage() {
   const users = await prisma.user.findMany({
     where: { role: { in: ["ADMIN", "SALES"] } },
     orderBy: [{ role: "asc" }, { name: "asc" }],
+    include: { _count: { select: { proformas: true } } },
   });
+  const adminCount = users.filter((user) => user.role === "ADMIN").length;
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -101,6 +104,20 @@ export default async function StaffUsersPage() {
                 ) : (
                   <span className="text-[11px] text-slate-400">You</span>
                 )}
+                {user.id !== admin.id ? (
+                  <DeleteStaffButton
+                    userId={user.id}
+                    name={user.name}
+                    email={user.email}
+                    disabledReason={
+                      user._count.proformas > 0
+                        ? `Cannot delete: ${user._count.proformas} proforma${user._count.proformas === 1 ? "" : "s"} linked. Disable instead.`
+                        : user.role === "ADMIN" && adminCount <= 1
+                          ? "The last admin account cannot be deleted."
+                          : undefined
+                    }
+                  />
+                ) : null}
               </div>
             </div>
           ))}

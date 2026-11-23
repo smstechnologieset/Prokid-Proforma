@@ -174,7 +174,11 @@ export default async function ProformaDetailPage({ params }: { params: Promise<{
               {num(proforma.discountTotal) > 0 ? (
                 <AmountRow label="Discount" value={`- ${money(proforma.discountTotal)}`} />
               ) : null}
-              <AmountRow label={`VAT (${num(proforma.vatRate)}%)`} value={money(proforma.vatAmount)} />
+              {proforma.vatMode === "NONE" ? (
+                <AmountRow label="VAT" value="Not included" />
+              ) : (
+                <AmountRow label={`VAT (${num(proforma.vatRate)}%)`} value={money(proforma.vatAmount)} />
+              )}
               <div className="flex items-center justify-between border-t border-slate-200 pt-2">
                 <span className="font-semibold text-slate-800">Total</span>
                 <span className="text-base font-bold tabular-nums text-slate-900">
@@ -184,7 +188,9 @@ export default async function ProformaDetailPage({ params }: { params: Promise<{
               <p className="pt-1 text-[11px] text-slate-500">
                 {proforma.vatMode === "INCLUSIVE"
                   ? "Prices include VAT"
-                  : "VAT added on top"}{" "}
+                  : proforma.vatMode === "NONE"
+                    ? "VAT not included"
+                    : "VAT added on top"}{" "}
                 · {proforma.items.length} line{proforma.items.length === 1 ? "" : "s"}
               </p>
             </div>

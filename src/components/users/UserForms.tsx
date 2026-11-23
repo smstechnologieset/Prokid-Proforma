@@ -1,11 +1,12 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2, Trash2 } from "lucide-react";
 import { Button, Field, Input, Select } from "@/components/ui";
 import {
   changeUserRoleAction,
   createStaffAction,
+  deleteStaffAction,
   resetUserInviteAction,
 } from "@/actions/users";
 
@@ -73,6 +74,50 @@ export function RoleSelectForm({ userId, role }: { userId: string; role: string 
         <option value="ADMIN">Admin</option>
       </select>
     </form>
+  );
+}
+
+export function DeleteStaffButton({
+  userId,
+  name,
+  email,
+  disabledReason,
+}: {
+  userId: string;
+  name: string;
+  email: string;
+  disabledReason?: string;
+}) {
+  const [pending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+
+  return (
+    <div className="text-right">
+      <button
+        type="button"
+        disabled={pending || Boolean(disabledReason)}
+        title={disabledReason || "Delete staff account"}
+        onClick={() => {
+          if (
+            !confirm(
+              `Delete ${name} (${email}) permanently?\n\nThis cannot be undone. If this person has proformas, disable the account instead.`,
+            )
+          ) {
+            return;
+          }
+          setError(null);
+          startTransition(async () => {
+            const result = await deleteStaffAction(userId);
+            if (result.error) setError(result.error);
+          });
+        }}
+        className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
+      >
+        <Trash2 className="h-3 w-3" />
+        {pending ? "Deleting…" : "Delete"}
+      </button>
+      {error ? <p className="mt-1 max-w-[220px] text-[10px] text-red-600">{error}</p> : null}
+    </div>
   );
 }
 

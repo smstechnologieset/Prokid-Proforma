@@ -111,7 +111,7 @@ model Proforma {
   issueDate DateTime @default(now())
   validUntil DateTime
   currency  String   @default("ETB")
-  vatMode   String   @default("EXCLUSIVE") // INCLUSIVE | EXCLUSIVE
+  vatMode   String   @default("EXCLUSIVE") // INCLUSIVE | EXCLUSIVE | NONE
   vatRate   Decimal  @default(15)
   status    String   @default("DRAFT") // DRAFT SENT VIEWED PO_RECEIVED COMPLETED NO_PO CANCELLED EXPIRED
 

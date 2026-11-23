@@ -94,6 +94,15 @@ export async function saveProformaSettingsAction(_prev: unknown, formData: FormD
     .filter(Boolean);
 
   const brandStrip = formData.getAll("brandStrip").map(String);
+  const poEmail = String(formData.get("poEmail") || "prokidtek1@gmail.com").trim();
+  const poPhones = String(formData.get("poPhones") || "")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .join("\n");
+  if (poEmail && !/^\S+@\S+\.\S+$/.test(poEmail)) {
+    return { error: "Enter a valid purchase order email address." };
+  }
 
   await setSettings({
     "numbering.prefix": prefix,
@@ -106,6 +115,8 @@ export async function saveProformaSettingsAction(_prev: unknown, formData: FormD
     "discount.tiers": JSON.stringify(tiers),
     "po.reasons": JSON.stringify(reasons),
     "brand.strip": JSON.stringify(brandStrip),
+    "po.email": poEmail,
+    "po.phones": poPhones,
     "email.subjectTemplate": String(formData.get("subjectTemplate") || "").trim(),
     "email.bodyTemplate": String(formData.get("bodyTemplate") || "").replace(/\r\n/g, "\n"),
   });

@@ -35,6 +35,7 @@ export async function sendMail(options: {
   to: string;
   subject: string;
   text: string;
+  replyTo?: string;
   attachments?: { filename: string; content: Buffer; contentType?: string }[];
 }) {
   if (!smtpConfigured()) {
@@ -49,6 +50,7 @@ export async function sendMail(options: {
   return getTransport().sendMail({
     from: `"${company}" <${fromAddress}>`,
     to: options.to,
+    replyTo: options.replyTo,
     subject: options.subject,
     text: options.text,
     attachments: options.attachments,

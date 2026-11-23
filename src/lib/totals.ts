@@ -1,4 +1,4 @@
-export type VatMode = "INCLUSIVE" | "EXCLUSIVE";
+export type VatMode = "INCLUSIVE" | "EXCLUSIVE" | "NONE";
 
 export type TotalsItemInput = {
   qty: number;
@@ -59,6 +59,10 @@ export function computeTotals(items: TotalsItemInput[], options: TotalsOptions):
     total = round2(itemsNet - proformaDiscount);
     vatAmount = round2((total * rate) / (100 + rate));
     subtotal = round2(total - vatAmount);
+  } else if (options.vatMode === "NONE") {
+    subtotal = round2(itemsNet - proformaDiscount);
+    vatAmount = 0;
+    total = subtotal;
   } else {
     subtotal = round2(itemsNet - proformaDiscount);
     vatAmount = round2((subtotal * rate) / 100);

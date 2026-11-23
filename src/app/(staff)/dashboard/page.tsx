@@ -14,6 +14,7 @@ import { getSettings, settingNumber } from "@/lib/settings";
 import { money } from "@/lib/money";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { ButtonLink, Card, CardHeader, EmptyState, Stat } from "@/components/ui";
+import { ClickableListItem, ClickableTableRow } from "@/components/ClickableRows";
 import { StatusBadge } from "@/components/StatusBadge";
 
 export const dynamic = "force-dynamic";
@@ -118,7 +119,11 @@ export default async function DashboardPage() {
             ) : (
               <ul className="divide-y divide-slate-100">
                 {stale.map((proforma) => (
-                  <li key={proforma.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+                  <ClickableListItem
+                    key={proforma.id}
+                    href={`/proformas/${proforma.id}`}
+                    className="flex flex-wrap items-center justify-between gap-2 px-4 py-3"
+                  >
                     <div>
                       <Link
                         href={`/proformas/${proforma.id}`}
@@ -134,7 +139,7 @@ export default async function DashboardPage() {
                       <span className="text-sm font-semibold tabular-nums">{money(proforma.total)}</span>
                       <StatusBadge status={proforma.status} />
                     </div>
-                  </li>
+                  </ClickableListItem>
                 ))}
               </ul>
             )}
@@ -173,7 +178,7 @@ export default async function DashboardPage() {
                   </thead>
                   <tbody>
                     {recent.map((proforma) => (
-                      <tr key={proforma.id}>
+                      <ClickableTableRow key={proforma.id} href={`/proformas/${proforma.id}`}>
                         <td>
                           <Link
                             href={`/proformas/${proforma.id}`}
@@ -189,7 +194,7 @@ export default async function DashboardPage() {
                         <td>
                           <StatusBadge status={proforma.status} />
                         </td>
-                      </tr>
+                      </ClickableTableRow>
                     ))}
                   </tbody>
                 </table>

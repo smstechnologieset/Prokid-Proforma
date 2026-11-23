@@ -32,6 +32,7 @@ export type PdfData = {
     createdByName?: string;
   };
   items: PdfItem[];
+  poEmail?: string | null;
   logoBuffer?: Buffer | null;
   brandBuffers?: (Buffer | null)[];
 };
@@ -225,7 +226,9 @@ export function ProformaDocument({ data }: { data: PdfData }) {
   const vatLine =
     proforma.vatMode === "INCLUSIVE"
       ? `All Prices are including ${proforma.vatRate}% VAT`
-      : `Please Add ${proforma.vatRate}% VAT`;
+      : proforma.vatMode === "NONE"
+        ? "VAT is not included in this proforma"
+        : `Please Add ${proforma.vatRate}% VAT`;
 
   const paymentLines = (proforma.paymentTerms || "").split("\n").filter((line) => line.trim());
 
@@ -346,10 +349,17 @@ export function ProformaDocument({ data }: { data: PdfData }) {
             </Text>
             <Text style={styles.totalValue}>{money(proforma.subtotal)}</Text>
           </View>
-          <View style={styles.totalRow}>
-            <Text style={styles.totalLabel}>VAT ({proforma.vatRate}%)</Text>
-            <Text style={styles.totalValue}>{money(proforma.vatAmount)}</Text>
-          </View>
+          {proforma.vatMode === "NONE" ? (
+            <View style={styles.totalRow}>
+              <Text style={styles.totalLabel}>VAT</Text>
+              <Text style={styles.totalValue}>Not included</Text>
+            </View>
+          ) : (
+            <View style={styles.totalRow}>
+              <Text style={styles.totalLabel}>VAT ({proforma.vatRate}%)</Text>
+              <Text style={styles.totalValue}>{money(proforma.vatAmount)}</Text>
+            </View>
+          )}
           <View style={styles.grandRow}>
             <Text style={styles.grandLabel}>TOTAL ({currency})</Text>
             <Text style={styles.grandValue}>{money(proforma.total)}</Text>
@@ -408,6 +418,9 @@ export function ProformaDocument({ data }: { data: PdfData }) {
             Vat No. {company.vatNumber} Tin No. {company.tin}
             {company.website ? ` · ${company.website}` : ""}
           </Text>
+          {data.poEmail ? (
+            <Text style={styles.footerLine}>Purchase orders: {data.poEmail}</Text>
+          ) : null}
         </View>
 
         <Text

@@ -97,6 +97,45 @@ export async function setUserActiveAction(formData: FormData) {
   revalidatePath("/settings/users");
 }
 
+export async function deleteStaffAction(userId: string): Promise<{
+  error?: string;
+  success?: string;
+}> {
+  const admin = await requireAdmin();
+  if (userId === admin.id) return { error: "You cannot delete your own account." };
+
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user) return { error: "Staff member not found." };
+  if (user.role === "CLIENT") {
+    return { error: "Client logins are deleted from the customer page." };
+  }
+
+  const proformaCount = await prisma.proforma.count({ where: { createdById: userId } });
+  if (proformaCount > 0) {
+    return {
+      error: `${user.name} has ${proformaCount} proforma${proformaCount === 1 ? "" : "s"} and cannot be deleted. Disable the account instead.`,
+    };
+  }
+
+  if (user.role === "ADMIN") {
+    const adminCount = await prisma.user.count({ where: { role: "ADMIN" } });
+    if (adminCount <= 1) return { error: "The last admin account cannot be deleted." };
+  }
+
+  await prisma.user.delete({ where: { id: userId } });
+  await logActivity({
+    actorId: admin.id,
+    actorName: admin.name,
+    entityType: "USER",
+    entityId: userId,
+    action: "STAFF_DELETED",
+    detail: `${user.name} <${user.email}>`,
+  });
+
+  revalidatePath("/settings/users");
+  return { success: `${user.name} was deleted.` };
+}
+
 export async function changeUserRoleAction(formData: FormData) {
   const admin = await requireAdmin();
   const userId = String(formData.get("userId") || "");

@@ -236,15 +236,33 @@ export function ProformaSettingsForm({
       </div>
 
       <div>
+        <h3 className="mb-1 text-sm font-semibold text-slate-900">Purchase order contact</h3>
+        <p className="mb-3 text-xs text-slate-500">
+          Used in proforma emails, the client portal and the PDF footer.
+        </p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="PO email">
+            <Input name="poEmail" type="email" defaultValue={settings["po.email"]} />
+          </Field>
+          <Field label="PO phone numbers" hint="One number per line.">
+            <Textarea name="poPhones" rows={3} defaultValue={settings["po.phones"]} />
+          </Field>
+        </div>
+      </div>
+
+      <div>
         <h3 className="mb-3 text-sm font-semibold text-slate-900">Email template</h3>
         <div className="space-y-4">
           <Field
             label="Subject"
-            hint="Variables: {{ref}}, {{date}}, {{total}}, {{validUntil}}, {{contact}}, {{portalUrl}}"
+            hint="Variables: {{ref}}, {{date}}, {{validUntil}}, {{contact}}, {{portalUrl}}"
           >
             <Input name="subjectTemplate" defaultValue={settings["email.subjectTemplate"]} />
           </Field>
-          <Field label="Body">
+          <Field
+            label="Body"
+            hint="The purchase order email and phone numbers are added automatically below this message."
+          >
             <Textarea name="bodyTemplate" rows={10} defaultValue={settings["email.bodyTemplate"]} />
           </Field>
         </div>

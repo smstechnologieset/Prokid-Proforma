@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, Download, ExternalLink } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { getSettings } from "@/lib/settings";
 import { logProformaEvent } from "@/lib/activity";
 import { money } from "@/lib/money";
 import { formatDate } from "@/lib/format";
@@ -39,6 +40,13 @@ export default async function PortalProformaPage({ params }: { params: Promise<{
       message: "Opened in the client portal",
     });
   }
+
+  const settings = await getSettings();
+  const poEmail = settings["po.email"] || "prokidtek1@gmail.com";
+  const poPhones = (settings["po.phones"] || "")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
 
   const pdfUrl = `/api/proformas/${proforma.id}/pdf`;
 
@@ -100,10 +108,17 @@ export default async function PortalProformaPage({ params }: { params: Promise<{
                   <span className="font-medium tabular-nums">- {money(proforma.discountTotal)}</span>
                 </div>
               ) : null}
-              <div className="flex justify-between">
-                <span className="text-slate-500">VAT ({Number(proforma.vatRate)}%)</span>
-                <span className="font-medium tabular-nums">{money(proforma.vatAmount)}</span>
-              </div>
+              {proforma.vatMode === "NONE" ? (
+                <div className="flex justify-between">
+                  <span className="text-slate-500">VAT</span>
+                  <span className="font-medium">Not included</span>
+                </div>
+              ) : (
+                <div className="flex justify-between">
+                  <span className="text-slate-500">VAT ({Number(proforma.vatRate)}%)</span>
+                  <span className="font-medium tabular-nums">{money(proforma.vatAmount)}</span>
+                </div>
+              )}
               <div className="flex items-center justify-between border-t border-slate-200 pt-2">
                 <span className="font-semibold text-slate-800">Total</span>
                 <span className="text-lg font-bold tabular-nums text-slate-900">
@@ -111,7 +126,11 @@ export default async function PortalProformaPage({ params }: { params: Promise<{
                 </span>
               </div>
               <p className="pt-1 text-[11px] text-slate-500">
-                {proforma.vatMode === "INCLUSIVE" ? "Prices include VAT." : "VAT added on top."}
+                {proforma.vatMode === "INCLUSIVE"
+                  ? "Prices include VAT."
+                  : proforma.vatMode === "NONE"
+                    ? "VAT is not included in this proforma."
+                    : "VAT added on top."}
               </p>
             </div>
           </Card>
@@ -142,9 +161,12 @@ export default async function PortalProformaPage({ params }: { params: Promise<{
 
           <p className="text-[11px] leading-relaxed text-slate-500">
             {proforma.status === "SENT" || proforma.status === "VIEWED"
-              ? "To accept this proforma, reply to ProKidTek with your purchase order."
-              : "Questions about this proforma?"}{" "}
-            Call +251-011-554-08-57 or email prokidtek1@gmail.com.
+              ? "To accept this proforma, send your purchase order to "
+              : "Questions about this proforma? Email "}
+            <a href={`mailto:${poEmail}`} className="font-medium text-slate-700 hover:underline">
+              {poEmail}
+            </a>
+            {poPhones.length ? ` or call ${poPhones.join(" / ")}.` : "."}
           </p>
         </div>
       </div>

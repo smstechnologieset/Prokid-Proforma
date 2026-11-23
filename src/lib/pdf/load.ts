@@ -28,6 +28,7 @@ export async function buildPdfInput(proformaId: string): Promise<{
     company: company as CompanyInfo,
     customer: customer as CustomerInfo,
     branding: { brandStrip: settingJson<string[]>(settings, "brand.strip", []) },
+    poEmail: settings["po.email"] || "prokidtek1@gmail.com",
     proforma: {
       refNumber: proforma.refNumber,
       issueDate: proforma.issueDate,

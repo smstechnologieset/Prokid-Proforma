@@ -14,6 +14,11 @@ const FALLBACKS: SettingsMap = {
   "brand.strip": "[]",
   "po.reasons": "[]",
   "reminder.days": "7",
+  "po.email": "prokidtek1@gmail.com",
+  "po.phones": "+251-011-554-08-57\n+251-902-89 99 89\n+251-911-20 06 62",
+  "email.subjectTemplate": "Proforma {{ref}} from ProKidTek Computer Technology",
+  "email.bodyTemplate":
+    "Dear {{contact}},\n\nPlease find the attached proforma {{ref}} dated {{date}}.\n\nYou can also view it in your client portal: {{portalUrl}}\n\nThis proforma is valid until {{validUntil}}.\n\nThank you for your business.\n\nBest Regards,\n{{signatureName}}\n{{signatureTitle}}\nProKidTek Computer Technology",
 };
 
 export const getSettings = cache(async (): Promise<SettingsMap> => {

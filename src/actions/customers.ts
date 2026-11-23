@@ -262,6 +262,28 @@ export async function resendInviteAction(userId: string) {
   return { success: emailed ? "Invite email resent." : "New invite link generated.", inviteUrl };
 }
 
+export async function deleteClientUserAction(userId: string): Promise<{
+  error?: string;
+  success?: string;
+}> {
+  const staff = await requireStaff();
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user || user.role !== "CLIENT") return { error: "Portal contact not found." };
+
+  await prisma.user.delete({ where: { id: userId } });
+  await logActivity({
+    actorId: staff.id,
+    actorName: staff.name,
+    entityType: "USER",
+    entityId: userId,
+    action: "CLIENT_DELETED",
+    detail: `${user.name} <${user.email}>`,
+  });
+
+  if (user.customerId) revalidatePath(`/customers/${user.customerId}`);
+  return { success: `${user.name} was deleted.` };
+}
+
 export async function setClientUserActiveAction(formData: FormData) {
   const staff = await requireStaff();
   const userId = String(formData.get("userId") || "");

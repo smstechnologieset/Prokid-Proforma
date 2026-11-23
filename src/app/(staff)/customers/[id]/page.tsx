@@ -6,9 +6,11 @@ import { requireStaff } from "@/lib/auth";
 import { money } from "@/lib/money";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { ButtonLink, Card, CardHeader, EmptyState, PageHeader } from "@/components/ui";
+import { ClickableTableRow } from "@/components/ClickableRows";
 import { StatusBadge } from "@/components/StatusBadge";
 import {
   CustomerForm,
+  DeleteClientButton,
   InviteContactForm,
   ResendInviteButton,
 } from "@/components/customers/CustomerForms";
@@ -110,7 +112,7 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
                   </thead>
                   <tbody>
                     {customer.proformas.map((proforma) => (
-                      <tr key={proforma.id}>
+                      <ClickableTableRow key={proforma.id} href={`/proformas/${proforma.id}`}>
                         <td>
                           <Link
                             href={`/proformas/${proforma.id}`}
@@ -127,7 +129,7 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
                         <td>
                           <StatusBadge status={proforma.status} />
                         </td>
-                      </tr>
+                      </ClickableTableRow>
                     ))}
                   </tbody>
                 </table>
@@ -209,16 +211,23 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
                             {!client.active ? " · disabled" : ""}
                           </p>
                         </div>
-                        <form action={setClientUserActiveAction}>
-                          <input type="hidden" name="userId" value={client.id} />
-                          <button
-                            type="submit"
-                            title={client.active ? "Disable access" : "Enable access"}
-                            className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-                          >
-                            <UserX className="h-3.5 w-3.5" />
-                          </button>
-                        </form>
+                        <div className="flex items-start gap-1">
+                          <form action={setClientUserActiveAction}>
+                            <input type="hidden" name="userId" value={client.id} />
+                            <button
+                              type="submit"
+                              title={client.active ? "Disable access" : "Enable access"}
+                              className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                            >
+                              <UserX className="h-3.5 w-3.5" />
+                            </button>
+                          </form>
+                          <DeleteClientButton
+                            userId={client.id}
+                            name={client.name}
+                            email={client.email}
+                          />
+                        </div>
                       </div>
                       <div className="mt-2">
                         <ResendInviteButton userId={client.id} />
