@@ -6,7 +6,9 @@ import { prisma } from "@/lib/db";
 import { requireStaff, getSessionUser, requireAdmin } from "@/lib/auth";
 import { logActivity } from "@/lib/activity";
 import { parseMoneyInput } from "@/lib/money";
-import { parseSpecs, renderSpecs } from "@/lib/specs";
+import { renderSpecs } from "@/lib/specs";
+import { normalizeLogoPath, slugify } from "@/lib/brands";
+import { getSettings, setSetting, settingJson } from "@/lib/settings";
 
 export type QuickProductResult =
   | {
@@ -285,4 +287,325 @@ export async function importProductsCsvAction(_prev: unknown, formData: FormData
 
   revalidatePath("/catalog");
   return { success: `Import finished: ${created} new products, ${skipped} updated or skipped.` };
+}
+
+function revalidateCatalogPaths() {
+  revalidatePath("/catalog");
+  revalidatePath("/catalog/new");
+  revalidatePath("/catalog/manage");
+  revalidatePath("/proformas/new");
+  revalidatePath("/settings");
+}
+
+export async function deleteProductAction(
+  id: string,
+): Promise<{ ok: true; success: string } | { ok: false; error: string }> {
+  const user = await getSessionUser();
+  if (!user || user.role === "CLIENT") return { ok: false, error: "Not authorised." };
+  if (!id) return { ok: false, error: "Product not found." };
+
+  const product = await prisma.product.findUnique({ where: { id }, select: { id: true, name: true } });
+  if (!product) return { ok: false, error: "Product not found." };
+
+  await prisma.$transaction(async (tx) => {
+    await tx.proformaItem.updateMany({ where: { productId: id }, data: { productId: null } });
+    await tx.product.delete({ where: { id } });
+  });
+
+  await logActivity({
+    actorId: user.id,
+    actorName: user.name,
+    entityType: "PRODUCT",
+    entityId: id,
+    action: "DELETED",
+    detail: product.name,
+  });
+
+  revalidateCatalogPaths();
+  revalidatePath(`/catalog/${id}`);
+  return { ok: true, success: `${product.name} was deleted.` };
+}
+
+async function nextUniqueBrandSlug(baseName: string, excludeId?: string) {
+  const base = slugify(baseName, "brand");
+  const existing = await prisma.brand.findMany({
+    where: excludeId ? { id: { not: excludeId } } : undefined,
+    select: { slug: true },
+  });
+  const used = new Set(existing.map((row) => row.slug));
+  if (!used.has(base)) return base;
+  let i = 2;
+  while (used.has(`${base}-${i}`)) i++;
+  return `${base}-${i}`;
+}
+
+async function nextUniqueCategorySlug(baseName: string, excludeId?: string) {
+  const base = slugify(baseName, "category");
+  const existing = await prisma.category.findMany({
+    where: excludeId ? { id: { not: excludeId } } : undefined,
+    select: { slug: true },
+  });
+  const used = new Set(existing.map((row) => row.slug));
+  if (!used.has(base)) return base;
+  let i = 2;
+  while (used.has(`${base}-${i}`)) i++;
+  return `${base}-${i}`;
+}
+
+export type QuickBrandResult =
+  | { ok: true; brand: { id: string; name: string; slug: string; logoPath: string | null; sortOrder: number } }
+  | { ok: false; error: string };
+
+export async function quickCreateBrand(input: {
+  name: string;
+  logoPath?: string;
+  sortOrder?: number;
+}): Promise<QuickBrandResult> {
+  const user = await getSessionUser();
+  if (!user || user.role === "CLIENT") return { ok: false, error: "Not authorised." };
+
+  const name = (input.name || "").trim();
+  if (!name) return { ok: false, error: "Brand name is required." };
+
+  const allBrands = await prisma.brand.findMany({ select: { id: true, name: true, sortOrder: true } });
+  if (allBrands.some((b) => b.name.toLowerCase() === name.toLowerCase())) {
+    return { ok: false, error: `Brand "${name}" already exists.` };
+  }
+
+  const slug = await nextUniqueBrandSlug(name);
+  const logoPath = normalizeLogoPath(input.logoPath);
+  const maxOrder = allBrands.reduce((m, b) => Math.max(m, b.sortOrder), -1);
+  const sortOrder =
+    typeof input.sortOrder === "number" && Number.isFinite(input.sortOrder)
+      ? input.sortOrder
+      : maxOrder + 1;
+
+  const brand = await prisma.brand.create({
+    data: { name, slug, logoPath, sortOrder },
+    select: { id: true, name: true, slug: true, logoPath: true, sortOrder: true },
+  });
+
+  await logActivity({
+    actorId: user.id,
+    actorName: user.name,
+    entityType: "BRAND",
+    entityId: brand.id,
+    action: "CREATED",
+    detail: brand.name,
+  });
+
+  revalidateCatalogPaths();
+  return { ok: true, brand };
+}
+
+export async function createBrandAction(_prev: unknown, formData: FormData) {
+  await requireStaff();
+  const sortRaw = String(formData.get("sortOrder") || "").trim();
+  const sortOrder = sortRaw ? parseInt(sortRaw, 10) : undefined;
+  const result = await quickCreateBrand({
+    name: String(formData.get("name") || ""),
+    logoPath: String(formData.get("logoPath") || ""),
+    sortOrder: Number.isFinite(sortOrder) ? sortOrder : undefined,
+  });
+  if (!result.ok) return { error: result.error };
+  return { success: `Brand "${result.brand.name}" added.` };
+}
+
+export async function updateBrandAction(_prev: unknown, formData: FormData) {
+  const user = await requireStaff();
+  const id = String(formData.get("id") || "");
+  const name = String(formData.get("name") || "").trim();
+  if (!id || !name) return { error: "Brand name is required." };
+
+  const existing = await prisma.brand.findUnique({ where: { id } });
+  if (!existing) return { error: "Brand not found." };
+
+  const duplicate = (
+    await prisma.brand.findMany({ where: { id: { not: id } }, select: { name: true } })
+  ).some((b) => b.name.toLowerCase() === name.toLowerCase());
+  if (duplicate) return { error: `Another brand named "${name}" already exists.` };
+
+  const sortRaw = String(formData.get("sortOrder") || "").trim();
+  const sortOrder = sortRaw ? parseInt(sortRaw, 10) : existing.sortOrder;
+  const logoPath = normalizeLogoPath(String(formData.get("logoPath") || ""));
+
+  await prisma.brand.update({
+    where: { id },
+    data: {
+      name,
+      logoPath,
+      sortOrder: Number.isFinite(sortOrder) ? sortOrder : existing.sortOrder,
+    },
+  });
+
+  await logActivity({
+    actorId: user.id,
+    actorName: user.name,
+    entityType: "BRAND",
+    entityId: id,
+    action: "UPDATED",
+    detail: name,
+  });
+
+  revalidateCatalogPaths();
+  return { success: `Brand "${name}" updated.` };
+}
+
+export async function deleteBrandAction(
+  id: string,
+): Promise<{ ok: true; success: string } | { ok: false; error: string }> {
+  const user = await getSessionUser();
+  if (!user || user.role === "CLIENT") return { ok: false, error: "Not authorised." };
+
+  const brand = await prisma.brand.findUnique({ where: { id } });
+  if (!brand) return { ok: false, error: "Brand not found." };
+
+  await prisma.$transaction(async (tx) => {
+    await tx.product.updateMany({ where: { brandId: id }, data: { brandId: null } });
+    await tx.brand.delete({ where: { id } });
+  });
+
+  const settings = await getSettings();
+  const strip = settingJson<string[]>(settings, "brand.strip", []);
+  if (strip.includes(brand.slug)) {
+    await setSetting(
+      "brand.strip",
+      JSON.stringify(strip.filter((slug) => slug !== brand.slug)),
+    );
+  }
+
+  await logActivity({
+    actorId: user.id,
+    actorName: user.name,
+    entityType: "BRAND",
+    entityId: id,
+    action: "DELETED",
+    detail: brand.name,
+  });
+
+  revalidateCatalogPaths();
+  return { ok: true, success: `Brand "${brand.name}" deleted.` };
+}
+
+export type QuickCategoryResult =
+  | { ok: true; category: { id: string; name: string; slug: string; sortOrder: number } }
+  | { ok: false; error: string };
+
+export async function quickCreateCategory(input: {
+  name: string;
+  sortOrder?: number;
+}): Promise<QuickCategoryResult> {
+  const user = await getSessionUser();
+  if (!user || user.role === "CLIENT") return { ok: false, error: "Not authorised." };
+
+  const name = (input.name || "").trim();
+  if (!name) return { ok: false, error: "Category name is required." };
+
+  const allCategories = await prisma.category.findMany({
+    select: { id: true, name: true, sortOrder: true },
+  });
+  if (allCategories.some((c) => c.name.toLowerCase() === name.toLowerCase())) {
+    return { ok: false, error: `Category "${name}" already exists.` };
+  }
+
+  const slug = await nextUniqueCategorySlug(name);
+  const maxOrder = allCategories.reduce((m, c) => Math.max(m, c.sortOrder), -1);
+  const sortOrder =
+    typeof input.sortOrder === "number" && Number.isFinite(input.sortOrder)
+      ? input.sortOrder
+      : maxOrder + 1;
+
+  const category = await prisma.category.create({
+    data: { name, slug, sortOrder },
+    select: { id: true, name: true, slug: true, sortOrder: true },
+  });
+
+  await logActivity({
+    actorId: user.id,
+    actorName: user.name,
+    entityType: "CATEGORY",
+    entityId: category.id,
+    action: "CREATED",
+    detail: category.name,
+  });
+
+  revalidateCatalogPaths();
+  return { ok: true, category };
+}
+
+export async function createCategoryAction(_prev: unknown, formData: FormData) {
+  await requireStaff();
+  const sortRaw = String(formData.get("sortOrder") || "").trim();
+  const sortOrder = sortRaw ? parseInt(sortRaw, 10) : undefined;
+  const result = await quickCreateCategory({
+    name: String(formData.get("name") || ""),
+    sortOrder: Number.isFinite(sortOrder) ? sortOrder : undefined,
+  });
+  if (!result.ok) return { error: result.error };
+  return { success: `Category "${result.category.name}" added.` };
+}
+
+export async function updateCategoryAction(_prev: unknown, formData: FormData) {
+  const user = await requireStaff();
+  const id = String(formData.get("id") || "");
+  const name = String(formData.get("name") || "").trim();
+  if (!id || !name) return { error: "Category name is required." };
+
+  const existing = await prisma.category.findUnique({ where: { id } });
+  if (!existing) return { error: "Category not found." };
+
+  const duplicate = (
+    await prisma.category.findMany({ where: { id: { not: id } }, select: { name: true } })
+  ).some((c) => c.name.toLowerCase() === name.toLowerCase());
+  if (duplicate) return { error: `Another category named "${name}" already exists.` };
+
+  const sortRaw = String(formData.get("sortOrder") || "").trim();
+  const sortOrder = sortRaw ? parseInt(sortRaw, 10) : existing.sortOrder;
+
+  await prisma.category.update({
+    where: { id },
+    data: {
+      name,
+      sortOrder: Number.isFinite(sortOrder) ? sortOrder : existing.sortOrder,
+    },
+  });
+
+  await logActivity({
+    actorId: user.id,
+    actorName: user.name,
+    entityType: "CATEGORY",
+    entityId: id,
+    action: "UPDATED",
+    detail: name,
+  });
+
+  revalidateCatalogPaths();
+  return { success: `Category "${name}" updated.` };
+}
+
+export async function deleteCategoryAction(
+  id: string,
+): Promise<{ ok: true; success: string } | { ok: false; error: string }> {
+  const user = await getSessionUser();
+  if (!user || user.role === "CLIENT") return { ok: false, error: "Not authorised." };
+
+  const category = await prisma.category.findUnique({ where: { id } });
+  if (!category) return { ok: false, error: "Category not found." };
+
+  await prisma.$transaction(async (tx) => {
+    await tx.product.updateMany({ where: { categoryId: id }, data: { categoryId: null } });
+    await tx.category.delete({ where: { id } });
+  });
+
+  await logActivity({
+    actorId: user.id,
+    actorName: user.name,
+    entityType: "CATEGORY",
+    entityId: id,
+    action: "DELETED",
+    detail: category.name,
+  });
+
+  revalidateCatalogPaths();
+  return { ok: true, success: `Category "${category.name}" deleted.` };
 }

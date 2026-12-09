@@ -1,5 +1,6 @@
 import { requireStaff } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { listBrandLogos } from "@/lib/brands";
 import { getSettings, getDiscountTiers, settingNumber } from "@/lib/settings";
 import { toDateInput } from "@/lib/format";
 import { ProformaBuilder, type BuilderInitial, type BuilderLine } from "@/components/proforma/ProformaBuilder";
@@ -16,7 +17,7 @@ export default async function NewProformaPage({
   const sp = await searchParams;
   const presetCustomerId = typeof sp.customerId === "string" ? sp.customerId : "";
 
-  const [customers, products, brands, categories] = await Promise.all([
+  const [customers, products, brands, categories, availableLogos] = await Promise.all([
     prisma.customer.findMany({
       where: { active: true },
       orderBy: { name: "asc" },
@@ -29,6 +30,7 @@ export default async function NewProformaPage({
     }),
     prisma.brand.findMany({ orderBy: { sortOrder: "asc" }, select: { id: true, name: true } }),
     prisma.category.findMany({ orderBy: { sortOrder: "asc" }, select: { id: true, name: true } }),
+    listBrandLogos(),
   ]);
 
   const validityDays = settingNumber(settings, "proforma.validityDays", 30);
@@ -70,6 +72,7 @@ export default async function NewProformaPage({
       }))}
       brands={brands}
       categories={categories}
+      availableLogos={availableLogos}
       tiers={getDiscountTiers(settings)}
       vatRate={settingNumber(settings, "vat.rate", 15)}
       validityDays={validityDays}

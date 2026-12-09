@@ -3,17 +3,21 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { requireStaff } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { listBrandLogos } from "@/lib/brands";
 import { Card, CardHeader, PageHeader } from "@/components/ui";
-import { ProductForm } from "@/components/catalog/ProductForms";
+import { DeleteProductButton, ProductForm } from "@/components/catalog/ProductForms";
+
+export const dynamic = "force-dynamic";
 
 export default async function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
   await requireStaff();
   const { id } = await params;
 
-  const [product, brands, categories] = await Promise.all([
+  const [product, brands, categories, availableLogos] = await Promise.all([
     prisma.product.findUnique({ where: { id } }),
     prisma.brand.findMany({ orderBy: { sortOrder: "asc" }, select: { id: true, name: true } }),
     prisma.category.findMany({ orderBy: { sortOrder: "asc" }, select: { id: true, name: true } }),
+    listBrandLogos(),
   ]);
 
   if (!product) notFound();
@@ -26,7 +30,11 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
       >
         <ArrowLeft className="h-3.5 w-3.5" /> Catalog
       </Link>
-      <PageHeader title="Edit product" description={product.name} />
+      <PageHeader
+        title="Edit product"
+        description={product.name}
+        actions={<DeleteProductButton id={product.id} name={product.name} variant="button" redirectTo="/catalog" />}
+      />
       <Card>
         <CardHeader title="Product details" />
         <div className="p-4">
@@ -44,6 +52,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
             }}
             brands={brands}
             categories={categories}
+            availableLogos={availableLogos}
           />
         </div>
       </Card>

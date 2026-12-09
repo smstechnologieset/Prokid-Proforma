@@ -1,10 +1,14 @@
 import Link from "next/link";
-import { Package, Plus, Search } from "lucide-react";
+import { Package, Plus, Search, Tags } from "lucide-react";
 import { requireStaff } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { money } from "@/lib/money";
 import { ButtonLink, Card, EmptyState, Input, PageHeader, Select } from "@/components/ui";
-import { RemoveMockProductsButton, ImportProductsForm } from "@/components/catalog/ProductForms";
+import {
+  DeleteProductButton,
+  ImportProductsForm,
+  RemoveMockProductsButton,
+} from "@/components/catalog/ProductForms";
 import { toggleProductActiveAction } from "@/actions/catalog";
 
 export const dynamic = "force-dynamic";
@@ -49,9 +53,14 @@ export default async function CatalogPage({
         title="Catalog"
         description={`${products.length} product${products.length === 1 ? "" : "s"}. Add devices once, reuse them on every proforma.`}
         actions={
-          <ButtonLink href="/catalog/new">
-            <Plus className="h-4 w-4" /> New product
-          </ButtonLink>
+          <>
+            <ButtonLink href="/catalog/manage" variant="secondary">
+              <Tags className="h-4 w-4" /> Brands &amp; categories
+            </ButtonLink>
+            <ButtonLink href="/catalog/new">
+              <Plus className="h-4 w-4" /> New product
+            </ButtonLink>
+          </>
         }
       />
 
@@ -161,15 +170,18 @@ export default async function CatalogPage({
                       </span>
                     </td>
                     <td className="text-right">
-                      <form action={toggleProductActiveAction} className="inline">
-                        <input type="hidden" name="id" value={product.id} />
-                        <button
-                          type="submit"
-                          className="text-[11px] font-medium text-slate-500 hover:text-slate-800"
-                        >
-                          {product.active ? "Archive" : "Restore"}
-                        </button>
-                      </form>
+                      <div className="inline-flex items-center gap-3">
+                        <form action={toggleProductActiveAction} className="inline">
+                          <input type="hidden" name="id" value={product.id} />
+                          <button
+                            type="submit"
+                            className="text-[11px] font-medium text-slate-500 hover:text-slate-800"
+                          >
+                            {product.active ? "Archive" : "Restore"}
+                          </button>
+                        </form>
+                        <DeleteProductButton id={product.id} name={product.name} />
+                      </div>
                     </td>
                   </tr>
                 ))}

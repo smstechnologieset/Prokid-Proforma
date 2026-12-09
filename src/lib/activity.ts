@@ -3,7 +3,7 @@ import { prisma } from "./db";
 export async function logActivity(input: {
   actorId?: string | null;
   actorName?: string | null;
-  entityType: "PROFORMA" | "CUSTOMER" | "PRODUCT" | "USER" | "SETTINGS";
+  entityType: "PROFORMA" | "CUSTOMER" | "PRODUCT" | "BRAND" | "CATEGORY" | "USER" | "SETTINGS";
   entityId: string;
   action: string;
   detail?: string | null;

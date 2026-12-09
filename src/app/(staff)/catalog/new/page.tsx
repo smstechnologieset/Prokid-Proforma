@@ -2,14 +2,18 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { requireStaff } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { listBrandLogos } from "@/lib/brands";
 import { Card, CardHeader, PageHeader } from "@/components/ui";
 import { ProductForm } from "@/components/catalog/ProductForms";
 
+export const dynamic = "force-dynamic";
+
 export default async function NewProductPage() {
   await requireStaff();
-  const [brands, categories] = await Promise.all([
+  const [brands, categories, availableLogos] = await Promise.all([
     prisma.brand.findMany({ orderBy: { sortOrder: "asc" }, select: { id: true, name: true } }),
     prisma.category.findMany({ orderBy: { sortOrder: "asc" }, select: { id: true, name: true } }),
+    listBrandLogos(),
   ]);
 
   return (
@@ -24,7 +28,7 @@ export default async function NewProductPage() {
       <Card>
         <CardHeader title="Product details" />
         <div className="p-4">
-          <ProductForm brands={brands} categories={categories} />
+          <ProductForm brands={brands} categories={categories} availableLogos={availableLogos} />
         </div>
       </Card>
     </div>

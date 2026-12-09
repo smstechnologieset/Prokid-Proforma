@@ -7,8 +7,9 @@ import { Button, Card, CardHeader, Field, Input, Select, Textarea, cx } from "@/
 import { computeTotals, round2, type VatMode } from "@/lib/totals";
 import { money } from "@/lib/money";
 import { quickCreateCustomer } from "@/actions/customers";
-import { quickCreateProduct } from "@/actions/catalog";
+import { quickCreateBrand, quickCreateCategory, quickCreateProduct } from "@/actions/catalog";
 import { saveProformaAction } from "@/actions/proformas";
+import { BrandLogoField } from "@/components/catalog/BrandLogoField";
 
 export type BuilderProduct = {
   id: string;
@@ -84,6 +85,7 @@ export function ProformaBuilder({
   products,
   brands,
   categories,
+  availableLogos = [],
   tiers,
   vatRate,
   validityDays,
@@ -95,6 +97,7 @@ export function ProformaBuilder({
   products: BuilderProduct[];
   brands: BuilderOption[];
   categories: BuilderOption[];
+  availableLogos?: string[];
   tiers: Tier[];
   vatRate: number;
   validityDays: number;
@@ -109,6 +112,10 @@ export function ProformaBuilder({
   const [customerQuery, setCustomerQuery] = useState("");
   const [customerOpen, setCustomerOpen] = useState(false);
   const [showNewCustomer, setShowNewCustomer] = useState(false);
+
+  const [productList, setProductList] = useState(products);
+  const [brandList, setBrandList] = useState(brands);
+  const [categoryList, setCategoryList] = useState(categories);
 
   const [lines, setLines] = useState<BuilderLine[]>(
     initial.items.length ? initial.items : [newLine()],
@@ -160,8 +167,8 @@ export function ProformaBuilder({
 
   const filteredProducts = useMemo(() => {
     const q = productQuery.trim().toLowerCase();
-    if (!q) return products.slice(0, 6);
-    return products
+    if (!q) return productList.slice(0, 6);
+    return productList
       .filter(
         (p) =>
           p.name.toLowerCase().includes(q) ||
@@ -169,7 +176,7 @@ export function ProformaBuilder({
           p.categoryName.toLowerCase().includes(q),
       )
       .slice(0, 8);
-  }, [productQuery, products]);
+  }, [productQuery, productList]);
 
   function updateLine(uid: string, patch: Partial<BuilderLine>) {
     setLines((current) => current.map((line) => (line.uid === uid ? { ...line, ...patch } : line)));
@@ -764,10 +771,14 @@ export function ProformaBuilder({
 
       {showNewProduct ? (
         <NewProductModal
-          brands={brands}
-          categories={categories}
+          brands={brandList}
+          categories={categoryList}
+          availableLogos={availableLogos}
+          onBrandCreated={(brand) => setBrandList((list) => [...list, brand])}
+          onCategoryCreated={(category) => setCategoryList((list) => [...list, category])}
           onClose={() => setShowNewProduct(false)}
           onCreated={(product) => {
+            setProductList((list) => [product, ...list]);
             addProduct(product);
             setShowNewProduct(false);
           }}
@@ -889,11 +900,17 @@ function NewCustomerModal({
 function NewProductModal({
   brands,
   categories,
+  availableLogos,
+  onBrandCreated,
+  onCategoryCreated,
   onClose,
   onCreated,
 }: {
   brands: BuilderOption[];
   categories: BuilderOption[];
+  availableLogos: string[];
+  onBrandCreated: (brand: BuilderOption) => void;
+  onCategoryCreated: (category: BuilderOption) => void;
   onClose: () => void;
   onCreated: (product: BuilderProduct) => void;
 }) {
@@ -904,6 +921,48 @@ function NewProductModal({
   const [specsText, setSpecsText] = useState("");
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
+
+  const [addingBrand, setAddingBrand] = useState(false);
+  const [newBrandName, setNewBrandName] = useState("");
+  const [newBrandLogo, setNewBrandLogo] = useState("");
+  const [brandError, setBrandError] = useState("");
+  const [brandPending, startBrandTransition] = useTransition();
+
+  const [addingCategory, setAddingCategory] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState("");
+  const [categoryError, setCategoryError] = useState("");
+  const [categoryPending, startCategoryTransition] = useTransition();
+
+  function createBrand() {
+    setBrandError("");
+    startBrandTransition(async () => {
+      const res = await quickCreateBrand({ name: newBrandName, logoPath: newBrandLogo });
+      if (res.ok) {
+        onBrandCreated({ id: res.brand.id, name: res.brand.name });
+        setBrandId(res.brand.id);
+        setNewBrandName("");
+        setNewBrandLogo("");
+        setAddingBrand(false);
+      } else {
+        setBrandError(res.error);
+      }
+    });
+  }
+
+  function createCategory() {
+    setCategoryError("");
+    startCategoryTransition(async () => {
+      const res = await quickCreateCategory({ name: newCategoryName });
+      if (res.ok) {
+        onCategoryCreated({ id: res.category.id, name: res.category.name });
+        setCategoryId(res.category.id);
+        setNewCategoryName("");
+        setAddingCategory(false);
+      } else {
+        setCategoryError(res.error);
+      }
+    });
+  }
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -943,7 +1002,22 @@ function NewProductModal({
           />
         </Field>
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Brand">
+          <div>
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <label className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                Brand
+              </label>
+              <button
+                type="button"
+                onClick={() => {
+                  setAddingBrand((v) => !v);
+                  setBrandError("");
+                }}
+                className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-brand-600 hover:underline"
+              >
+                <Plus className="h-3 w-3" /> {addingBrand ? "Close" : "New"}
+              </button>
+            </div>
             <Select value={brandId} onChange={(e) => setBrandId(e.target.value)}>
               <option value="">—</option>
               {brands.map((b) => (
@@ -952,8 +1026,23 @@ function NewProductModal({
                 </option>
               ))}
             </Select>
-          </Field>
-          <Field label="Category">
+          </div>
+          <div>
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <label className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                Category
+              </label>
+              <button
+                type="button"
+                onClick={() => {
+                  setAddingCategory((v) => !v);
+                  setCategoryError("");
+                }}
+                className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-brand-600 hover:underline"
+              >
+                <Plus className="h-3 w-3" /> {addingCategory ? "Close" : "New"}
+              </button>
+            </div>
             <Select value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
               <option value="">—</option>
               {categories.map((c) => (
@@ -962,8 +1051,60 @@ function NewProductModal({
                 </option>
               ))}
             </Select>
-          </Field>
+          </div>
         </div>
+        {addingBrand ? (
+          <div className="space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-3">
+            <p className="text-xs font-semibold text-slate-700">Add brand</p>
+            {brandError ? <p className="text-xs text-red-600">{brandError}</p> : null}
+            <Input
+              value={newBrandName}
+              onChange={(e) => setNewBrandName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  createBrand();
+                }
+              }}
+              placeholder="Brand name (e.g. Samsung)"
+              className="py-1.5 text-xs"
+            />
+            <BrandLogoField
+              availableLogos={availableLogos}
+              value={newBrandLogo}
+              onChange={setNewBrandLogo}
+              compact
+            />
+            <Button type="button" size="sm" onClick={createBrand} disabled={brandPending}>
+              {brandPending ? <Loader2 className="h-3 w-3 animate-spin" /> : null}
+              Save brand
+            </Button>
+          </div>
+        ) : null}
+        {addingCategory ? (
+          <div className="space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-3">
+            <p className="text-xs font-semibold text-slate-700">Add category</p>
+            {categoryError ? <p className="text-xs text-red-600">{categoryError}</p> : null}
+            <div className="flex gap-2">
+              <Input
+                value={newCategoryName}
+                onChange={(e) => setNewCategoryName(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    createCategory();
+                  }
+                }}
+                placeholder="Category name (e.g. Printers)"
+                className="py-1.5 text-xs"
+              />
+              <Button type="button" size="sm" onClick={createCategory} disabled={categoryPending}>
+                {categoryPending ? <Loader2 className="h-3 w-3 animate-spin" /> : null}
+                Add
+              </Button>
+            </div>
+          </div>
+        ) : null}
         <Field label="Unit price (ETB)" required>
           <Input
             type="number"

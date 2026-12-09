@@ -19,7 +19,7 @@ async function fileBuffer(publicPath: string | null | undefined): Promise<Buffer
 export type ProformaPdfInput = {
   company: CompanyInfo;
   customer: CustomerInfo;
-  branding: { brandStrip: string[] };
+  branding: { brandStrip: string[]; brandLogoPaths?: string[] };
   poEmail?: string | null;
   proforma: {
     refNumber: string;
@@ -50,9 +50,10 @@ export type ProformaPdfInput = {
 
 export async function renderProformaPdf(input: ProformaPdfInput): Promise<Buffer> {
   const logoBuffer = await fileBuffer(input.company.logoPath);
-  const brandBuffers = await Promise.all(
-    input.branding.brandStrip.map((slug) => fileBuffer(`/brands/${slug}.png`)),
-  );
+  const stripPaths =
+    input.branding.brandLogoPaths ??
+    input.branding.brandStrip.map((slug) => `/brands/${slug}.png`);
+  const brandBuffers = await Promise.all(stripPaths.map((logoPath) => fileBuffer(logoPath)));
 
   const items: PdfItem[] = input.items.map((item) => ({
     lineNo: item.lineNo,

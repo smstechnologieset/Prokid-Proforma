@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { requireStaff } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { listBrandLogos } from "@/lib/brands";
 import { getSettings, getDiscountTiers, settingNumber } from "@/lib/settings";
 import { toDateInput } from "@/lib/format";
 import {
@@ -24,7 +25,7 @@ export default async function EditProformaPage({ params }: { params: Promise<{ i
   if (!proforma) notFound();
   if (proforma.status !== "DRAFT") redirect(`/proformas/${id}`);
 
-  const [customers, products, brands, categories] = await Promise.all([
+  const [customers, products, brands, categories, availableLogos] = await Promise.all([
     prisma.customer.findMany({
       where: { active: true },
       orderBy: { name: "asc" },
@@ -37,6 +38,7 @@ export default async function EditProformaPage({ params }: { params: Promise<{ i
     }),
     prisma.brand.findMany({ orderBy: { sortOrder: "asc" }, select: { id: true, name: true } }),
     prisma.category.findMany({ orderBy: { sortOrder: "asc" }, select: { id: true, name: true } }),
+    listBrandLogos(),
   ]);
 
   const items: BuilderLine[] = proforma.items.map((item) => ({
@@ -92,6 +94,7 @@ export default async function EditProformaPage({ params }: { params: Promise<{ i
       }))}
       brands={brands}
       categories={categories}
+      availableLogos={availableLogos}
       tiers={getDiscountTiers(settings)}
       vatRate={settingNumber(settings, "vat.rate", 15)}
       validityDays={settingNumber(settings, "proforma.validityDays", 30)}

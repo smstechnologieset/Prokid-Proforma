@@ -18,6 +18,18 @@ export async function buildPdfInput(proformaId: string): Promise<{
   if (!proforma) return null;
 
   const settings = await getSettings();
+  const brandSlugs = settingJson<string[]>(settings, "brand.strip", []);
+  const brands = brandSlugs.length
+    ? await prisma.brand.findMany({
+        where: { slug: { in: brandSlugs } },
+        select: { slug: true, logoPath: true },
+      })
+    : [];
+  const logoBySlug = new Map(brands.map((b) => [b.slug, b.logoPath]));
+  const brandLogoPaths = brandSlugs
+    .map((slug) => logoBySlug.get(slug) || `/brands/${slug}.png`)
+    .filter(Boolean);
+
   const company = parseCompanySnapshot(proforma.companySnapshot, companyFromSettings(settings));
   const customer = parseCustomerSnapshot(
     proforma.customerSnapshot,
@@ -27,7 +39,7 @@ export async function buildPdfInput(proformaId: string): Promise<{
   const input: ProformaPdfInput = {
     company: company as CompanyInfo,
     customer: customer as CustomerInfo,
-    branding: { brandStrip: settingJson<string[]>(settings, "brand.strip", []) },
+    branding: { brandStrip: brandSlugs, brandLogoPaths },
     poEmail: settings["po.email"] || "prokidtek1@gmail.com",
     proforma: {
       refNumber: proforma.refNumber,
