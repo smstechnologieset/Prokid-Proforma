@@ -37,12 +37,10 @@ export type PdfData = {
   brandBuffers?: (Buffer | null)[];
 };
 
-const ORANGE = "#f5821f";
-const ORANGE_DARK = "#dd6b10";
-const NAVY = "#1f3355";
 const INK = "#111827";
-const MUTED = "#4b5563";
-const LINE = "#9ca3af";
+const MUTED = "#374151";
+const BORDER = "#111827";
+const LINK = "#1d4ed8";
 
 const money = (n: number) =>
   Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -56,166 +54,189 @@ const shortDate = (value: Date | string) => {
 const styles = StyleSheet.create({
   page: {
     fontFamily: "Helvetica",
-    fontSize: 8.5,
+    fontSize: 8.8,
     color: INK,
-    paddingTop: 100,
-    paddingBottom: 86,
-    paddingLeft: 88,
-    paddingRight: 30,
+    paddingTop: 28,
+    paddingBottom: 38,
+    paddingLeft: 86,
+    paddingRight: 28,
   },
-  band: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 86,
-    backgroundColor: ORANGE,
+  header: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+    marginLeft: -58,
+    marginBottom: 14,
   },
-  bandAccent: {
-    position: "absolute",
-    top: 78,
-    left: 0,
-    right: 0,
-    height: 8,
-    backgroundColor: ORANGE_DARK,
+  logoWrap: {
+    width: 245,
+    paddingTop: 2,
+    justifyContent: "flex-start",
   },
-  logoPanel: {
-    position: "absolute",
-    top: 19,
-    left: 30,
-    width: 252,
-    height: 50,
-    backgroundColor: "#ffffff",
-    borderRadius: 5,
-    paddingVertical: 7,
-    paddingHorizontal: 10,
-    justifyContent: "center",
+  logoImage: { width: 235, height: 74, objectFit: "contain" },
+  companyBlock: {
+    width: 268,
+    paddingLeft: 10,
   },
-  logoImage: { width: "100%", height: 34, objectFit: "contain" },
-  bandTagline: {
-    position: "absolute",
-    top: 34,
-    right: 30,
-    width: 250,
-    textAlign: "right",
-    color: "#ffffff",
-    fontSize: 8.5,
-    fontFamily: "Helvetica-Oblique",
-    lineHeight: 1.35,
+  companyName: {
+    fontSize: 9.5,
+    fontFamily: "Helvetica-Bold",
+    textDecoration: "underline",
+    color: INK,
+    marginBottom: 6,
+  },
+  companyLine: {
+    fontSize: 8.3,
+    fontFamily: "Helvetica-Bold",
+    color: INK,
+    lineHeight: 1.48,
+  },
+  linkLabel: {
+    fontSize: 8.3,
+    fontFamily: "Helvetica-Bold",
+    color: INK,
+    lineHeight: 1.48,
+  },
+  linkValue: {
+    fontSize: 8.3,
+    fontFamily: "Helvetica-Bold",
+    color: LINK,
+    textDecoration: "underline",
   },
   brandStrip: {
     position: "absolute",
-    left: 24,
-    top: 250,
-    width: 50,
+    left: 20,
+    top: 268,
+    width: 52,
     alignItems: "center",
   },
-  brandLogo: { width: 42, height: 20, objectFit: "contain", marginBottom: 34 },
-  customerBlock: { maxWidth: 250 },
-  customerName: { fontSize: 10, marginBottom: 3 },
-  customerLine: { fontSize: 8.5, color: MUTED, marginBottom: 1.5 },
-  refBlock: { alignItems: "flex-end", width: 210 },
-  refLine: { fontSize: 9, marginBottom: 4, textAlign: "right" },
-  refStrong: { fontFamily: "Helvetica-Bold" },
-  titleWrap: { alignItems: "center", marginTop: 12, marginBottom: 8 },
-  title: {
-    fontSize: 9,
+  brandLogo: { width: 42, height: 20, objectFit: "contain", marginBottom: 28 },
+  refBlock: {
+    alignItems: "flex-end",
+    marginBottom: 4,
+  },
+  refLine: {
+    fontSize: 8.8,
     fontFamily: "Helvetica-Bold",
-    letterSpacing: 1.2,
-    color: NAVY,
-    borderBottomWidth: 1,
-    borderBottomColor: NAVY,
-    paddingBottom: 2,
+    color: INK,
+    marginBottom: 3,
+    textAlign: "right",
+  },
+  customerBlock: {
+    maxWidth: 320,
+    marginBottom: 8,
+  },
+  customerName: {
+    fontSize: 10,
+    color: INK,
+    marginBottom: 3,
+  },
+  customerLine: {
+    fontSize: 9,
+    color: INK,
+    marginBottom: 2,
+  },
+  titleWrap: {
+    alignItems: "center",
+    marginTop: 6,
+    marginBottom: 8,
+  },
+  title: {
+    fontSize: 10,
+    fontFamily: "Helvetica-Bold",
+    letterSpacing: 0.6,
+    color: INK,
+    textDecoration: "underline",
   },
   table: {
-    marginTop: 4,
+    marginTop: 2,
   },
   headerRow: {
     flexDirection: "row",
-    backgroundColor: "#f3f4f6",
-    borderTopWidth: 1,
-    borderLeftWidth: 1,
-    borderRightWidth: 1,
-    borderBottomWidth: 1,
-    borderTopColor: LINE,
-    borderLeftColor: LINE,
-    borderRightColor: LINE,
-    borderBottomColor: LINE,
+    backgroundColor: "#ffffff",
+    borderTopWidth: 0.9,
+    borderLeftWidth: 0.9,
+    borderRightWidth: 0.9,
+    borderBottomWidth: 0.9,
+    borderColor: BORDER,
   },
   row: {
     flexDirection: "row",
-    borderLeftWidth: 1,
-    borderRightWidth: 1,
-    borderBottomWidth: 0.7,
-    borderLeftColor: LINE,
-    borderRightColor: LINE,
-    borderBottomColor: LINE,
+    borderLeftWidth: 0.9,
+    borderRightWidth: 0.9,
+    borderBottomWidth: 0.9,
+    borderColor: BORDER,
   },
   th: {
-    fontSize: 7.6,
+    fontSize: 8.3,
     fontFamily: "Helvetica-Bold",
     paddingVertical: 4,
-    paddingHorizontal: 3,
+    paddingHorizontal: 4,
     textAlign: "center",
+    color: INK,
   },
   td: {
-    fontSize: 8,
+    fontSize: 8.3,
     paddingVertical: 4,
-    paddingHorizontal: 4,
+    paddingHorizontal: 5,
+    color: INK,
   },
-  cellBorder: { borderRightWidth: 0.7, borderRightColor: LINE },
+  tdBold: {
+    fontSize: 8.3,
+    fontFamily: "Helvetica-Bold",
+    paddingVertical: 4,
+    paddingHorizontal: 5,
+    color: INK,
+  },
+  cellBorder: { borderRightWidth: 0.9, borderRightColor: BORDER },
   num: { textAlign: "center" },
   right: { textAlign: "right" },
-  desc: { fontSize: 8, lineHeight: 1.35, fontFamily: "Helvetica-Bold" },
-  specs: { fontSize: 7.2, lineHeight: 1.3, color: "#374151", marginTop: 2 },
-  totals: { alignSelf: "flex-end", width: 230, marginTop: 10 },
+  descCell: {
+    width: "52%",
+    paddingVertical: 4,
+    paddingHorizontal: 5,
+  },
+  desc: { fontSize: 8.3, lineHeight: 1.35, fontFamily: "Helvetica-Bold", color: INK },
+  specsWrap: { marginTop: 2 },
+  specLine: { fontSize: 8, lineHeight: 1.32, color: INK },
+  totals: { alignSelf: "flex-end", width: 225, marginTop: 8 },
   totalRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     paddingVertical: 2.5,
     paddingHorizontal: 4,
   },
-  totalLabel: { fontSize: 8.2, color: MUTED },
-  totalValue: { fontSize: 8.2, fontFamily: "Helvetica-Bold" },
+  totalLabel: { fontSize: 8.3, color: MUTED },
+  totalValue: { fontSize: 8.3, fontFamily: "Helvetica-Bold", color: INK },
   grandRow: {
     flexDirection: "row",
     justifyContent: "space-between",
-    paddingVertical: 5,
+    paddingVertical: 4.5,
     paddingHorizontal: 4,
     marginTop: 2,
     borderTopWidth: 1,
-    borderTopColor: NAVY,
-    backgroundColor: "#fff7ed",
+    borderBottomWidth: 1,
+    borderColor: BORDER,
+    backgroundColor: "#f9fafb",
   },
-  grandLabel: { fontSize: 9.5, fontFamily: "Helvetica-Bold", color: NAVY },
-  grandValue: { fontSize: 9.5, fontFamily: "Helvetica-Bold", color: NAVY },
+  grandLabel: { fontSize: 9.2, fontFamily: "Helvetica-Bold", color: INK },
+  grandValue: { fontSize: 9.2, fontFamily: "Helvetica-Bold", color: INK },
   notes: { marginTop: 10 },
   bullet: { flexDirection: "row", marginBottom: 2.5 },
-  bulletDot: { width: 9, fontSize: 8, color: INK },
-  bulletText: { flex: 1, fontSize: 8.3, lineHeight: 1.4, color: INK },
-  thankYou: { marginTop: 12, fontSize: 8.3, color: INK },
-  signature: { marginTop: 18, marginLeft: 300 },
-  signatureLabel: { fontSize: 8.3, color: MUTED, marginBottom: 16 },
-  signatureName: { fontSize: 9, fontFamily: "Helvetica-Bold" },
-  signatureTitle: { fontSize: 8.3, color: MUTED, marginTop: 2 },
-  freeNote: { marginTop: 8, fontSize: 7.8, color: MUTED, fontFamily: "Helvetica-Oblique" },
-  footer: {
-    position: "absolute",
-    left: 88,
-    right: 30,
-    bottom: 26,
-    borderTopWidth: 0.7,
-    borderTopColor: "#d1d5db",
-    paddingTop: 5,
-    alignItems: "center",
-  },
-  footerLine: { fontSize: 6.6, color: "#4b5563", textAlign: "center", lineHeight: 1.35 },
+  bulletDot: { width: 12, fontSize: 8.5, color: INK },
+  bulletText: { flex: 1, fontSize: 8.5, lineHeight: 1.38, color: INK },
+  thankYou: { marginTop: 12, fontSize: 8.5, color: INK },
+  signature: { marginTop: 18, alignSelf: "flex-end", width: 170 },
+  signatureLabel: { fontSize: 8.5, color: INK, marginBottom: 14 },
+  signatureName: { fontSize: 8.8, fontFamily: "Helvetica-Bold", color: INK },
+  signatureTitle: { fontSize: 8.5, color: INK, marginTop: 2 },
+  freeNote: { marginTop: 8, fontSize: 8, color: MUTED, fontFamily: "Helvetica-Oblique" },
   pageNumber: {
     position: "absolute",
-    right: 30,
-    bottom: 12,
-    fontSize: 6.5,
-    color: "#9ca3af",
+    right: 28,
+    bottom: 14,
+    fontSize: 7,
+    color: "#6b7280",
   },
 });
 
@@ -231,6 +252,7 @@ export function ProformaDocument({ data }: { data: PdfData }) {
         : `Please Add ${proforma.vatRate}% VAT`;
 
   const paymentLines = (proforma.paymentTerms || "").split("\n").filter((line) => line.trim());
+  const telLine = [company.phone1, company.phone2].filter(Boolean).join(", ");
 
   return (
     <Document
@@ -240,23 +262,44 @@ export function ProformaDocument({ data }: { data: PdfData }) {
       creator="ProKidTek Proforma System"
     >
       <Page size="A4" style={styles.page} wrap>
-        <View style={styles.band} fixed />
-        <View style={styles.bandAccent} fixed />
-        <View style={styles.logoPanel} fixed>
-          {data.logoBuffer ? (
-            // eslint-disable-next-line jsx-a11y/alt-text
-            <Image style={styles.logoImage} src={data.logoBuffer as unknown as string} />
-          ) : (
-            <Text style={{ fontSize: 14, fontFamily: "Helvetica-Bold", color: ORANGE }}>
-              PRO-KIDTEK
-            </Text>
-          )}
-        </View>
-        <Text style={styles.bandTagline} fixed>
-          {company.tagline}
-        </Text>
+        {/* Top header — Page 1 only */}
+        <View style={styles.header}>
+          <View style={styles.logoWrap}>
+            {data.logoBuffer ? (
+              // eslint-disable-next-line jsx-a11y/alt-text
+              <Image style={styles.logoImage} src={data.logoBuffer as unknown as string} />
+            ) : (
+              <Text style={{ fontSize: 16, fontFamily: "Helvetica-Bold", color: "#f5821f" }}>
+                PRO-KIDTEK
+              </Text>
+            )}
+          </View>
 
-        <View style={styles.brandStrip} fixed>
+          <View style={styles.companyBlock}>
+            <Text style={styles.companyName}>{company.legalName || company.name}</Text>
+            {telLine ? <Text style={styles.companyLine}>Tel: {telLine}</Text> : null}
+            {company.fax ? <Text style={styles.companyLine}>Fax: {company.fax}</Text> : null}
+            {company.tin ? <Text style={styles.companyLine}>TIN: {company.tin}</Text> : null}
+            {company.vatNumber ? (
+              <Text style={styles.companyLine}>VAT: {company.vatNumber}</Text>
+            ) : null}
+            {company.address1 ? <Text style={styles.companyLine}>{company.address1}</Text> : null}
+            {company.address2 ? <Text style={styles.companyLine}>{company.address2}</Text> : null}
+            {company.email ? (
+              <Text style={styles.linkLabel}>
+                Email: <Text style={styles.linkValue}>{company.email}</Text>
+              </Text>
+            ) : null}
+            {company.website ? (
+              <Text style={styles.linkLabel}>
+                Website: <Text style={styles.linkValue}>{company.website}</Text>
+              </Text>
+            ) : null}
+          </View>
+        </View>
+
+        {/* Left brand strip — Page 1 only */}
+        <View style={styles.brandStrip}>
           {(data.brandBuffers || []).map((buffer, index) =>
             buffer ? (
               <Image
@@ -268,36 +311,22 @@ export function ProformaDocument({ data }: { data: PdfData }) {
           )}
         </View>
 
-        <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-          <View style={styles.customerBlock}>
-            <Text style={styles.customerName}>
-              <Text style={{ fontFamily: "Helvetica-Bold" }}>Customer Name:- </Text>
-              {customer.name}
-            </Text>
-            {customer.city ? <Text style={styles.customerLine}>{customer.city}</Text> : null}
-            {customer.address ? <Text style={styles.customerLine}>{customer.address}</Text> : null}
-            {customer.tin ? (
-              <Text style={styles.customerLine}>TIN: {customer.tin}</Text>
-            ) : null}
-            {customer.phone ? (
-              <Text style={styles.customerLine}>Tel: {customer.phone}</Text>
-            ) : null}
-          </View>
+        {/* Ref / Date / Valid until */}
+        <View style={styles.refBlock}>
+          <Text style={styles.refLine}>Ref: {proforma.refNumber}</Text>
+          <Text style={styles.refLine}>Date:- {shortDate(proforma.issueDate)}</Text>
+          <Text style={styles.refLine}>Valid until: {shortDate(proforma.validUntil)}</Text>
+        </View>
 
-          <View style={styles.refBlock}>
-            <Text style={styles.refLine}>
-              <Text style={styles.refStrong}>Ref: </Text>
-              {proforma.refNumber}
-            </Text>
-            <Text style={styles.refLine}>
-              <Text style={styles.refStrong}>Date: </Text>
-              {shortDate(proforma.issueDate)}
-            </Text>
-            <Text style={styles.refLine}>
-              <Text style={styles.refStrong}>Valid until: </Text>
-              {shortDate(proforma.validUntil)}
-            </Text>
-          </View>
+        {/* Customer */}
+        <View style={styles.customerBlock}>
+          <Text style={styles.customerName}>
+            Customer Name: - {customer.name}
+          </Text>
+          {customer.city ? <Text style={styles.customerLine}>{customer.city}</Text> : null}
+          {customer.address ? <Text style={styles.customerLine}>{customer.address}</Text> : null}
+          {customer.tin ? <Text style={styles.customerLine}>TIN: {customer.tin}</Text> : null}
+          {customer.phone ? <Text style={styles.customerLine}>Tel: {customer.phone}</Text> : null}
         </View>
 
         <View style={styles.titleWrap}>
@@ -310,123 +339,123 @@ export function ProformaDocument({ data }: { data: PdfData }) {
             <Text style={[styles.th, styles.cellBorder, { width: "52%" }]}>Description</Text>
             <Text style={[styles.th, styles.cellBorder, { width: "7%" }]}>QTY</Text>
             <Text style={[styles.th, styles.cellBorder, { width: "18%" }]}>Unit Price</Text>
-            <Text style={[styles.th, { width: "18%" }]}>Total prices</Text>
+            <Text style={[styles.th, { width: "18%" }]}>Total Price</Text>
           </View>
 
-          {items.map((item) => (
-            <View key={item.lineNo} style={styles.row} wrap={false}>
-              <Text style={[styles.td, styles.cellBorder, styles.num, { width: "5%" }]}>
-                {item.lineNo}
-              </Text>
-              <View style={[styles.cellBorder, { width: "52%", paddingVertical: 4, paddingHorizontal: 4 }]}>
-                <Text style={styles.desc}>{item.description}</Text>
-                {item.specsText ? <Text style={styles.specs}>{item.specsText}</Text> : null}
+          {items.map((item) => {
+            const specLines = (item.specsText || "")
+              .split(/\r?\n/)
+              .map((line) => line.trimEnd())
+              .filter((line) => line.trim().length > 0);
+
+            return (
+              <View key={item.lineNo} style={styles.row}>
+                <Text style={[styles.tdBold, styles.cellBorder, styles.num, { width: "5%" }]}>
+                  {item.lineNo}
+                </Text>
+                <View style={[styles.descCell, styles.cellBorder]}>
+                  <Text style={styles.desc}>{item.description}</Text>
+                  {specLines.length ? (
+                    <View style={styles.specsWrap}>
+                      {specLines.map((line, idx) => (
+                        <Text key={idx} style={styles.specLine}>
+                          {line}
+                        </Text>
+                      ))}
+                    </View>
+                  ) : null}
+                </View>
+                <Text style={[styles.tdBold, styles.cellBorder, styles.num, { width: "7%" }]}>
+                  {item.qty}
+                </Text>
+                <Text style={[styles.tdBold, styles.cellBorder, styles.right, { width: "18%" }]}>
+                  {money(item.unitPrice)}
+                </Text>
+                <Text style={[styles.tdBold, styles.right, { width: "18%" }]}>
+                  {money(item.lineTotal)}
+                </Text>
               </View>
-              <Text style={[styles.td, styles.cellBorder, styles.num, { width: "7%" }]}>
-                {item.qty}
-              </Text>
-              <Text style={[styles.td, styles.cellBorder, styles.right, { width: "18%" }]}>
-                {money(item.unitPrice)}
-              </Text>
-              <Text style={[styles.td, styles.right, { width: "18%" }]}>
-                {money(item.lineTotal)}
-              </Text>
-            </View>
-          ))}
+            );
+          })}
         </View>
 
         <View wrap={false}>
           <View style={styles.totals}>
-          {proforma.discountTotal > 0 ? (
+            {proforma.discountTotal > 0 ? (
+              <View style={styles.totalRow}>
+                <Text style={styles.totalLabel}>Discount</Text>
+                <Text style={styles.totalValue}>- {money(proforma.discountTotal)}</Text>
+              </View>
+            ) : null}
             <View style={styles.totalRow}>
-              <Text style={styles.totalLabel}>Discount</Text>
-              <Text style={styles.totalValue}>- {money(proforma.discountTotal)}</Text>
-            </View>
-          ) : null}
-          <View style={styles.totalRow}>
-            <Text style={styles.totalLabel}>
-              {proforma.vatMode === "INCLUSIVE" ? "Subtotal (excl. VAT)" : "Subtotal"}
-            </Text>
-            <Text style={styles.totalValue}>{money(proforma.subtotal)}</Text>
-          </View>
-          {proforma.vatMode === "NONE" ? (
-            <View style={styles.totalRow}>
-              <Text style={styles.totalLabel}>VAT</Text>
-              <Text style={styles.totalValue}>Not included</Text>
-            </View>
-          ) : (
-            <View style={styles.totalRow}>
-              <Text style={styles.totalLabel}>VAT ({proforma.vatRate}%)</Text>
-              <Text style={styles.totalValue}>{money(proforma.vatAmount)}</Text>
-            </View>
-          )}
-          <View style={styles.grandRow}>
-            <Text style={styles.grandLabel}>TOTAL ({currency})</Text>
-            <Text style={styles.grandValue}>{money(proforma.total)}</Text>
-          </View>
-        </View>
-
-        {proforma.notes ? <Text style={styles.freeNote}>{proforma.notes}</Text> : null}
-
-        <View style={styles.notes}>
-          <View style={styles.bullet}>
-            <Text style={styles.bulletDot}>•</Text>
-            <Text style={styles.bulletText}>{vatLine}</Text>
-          </View>
-          {proforma.deliveryTerms ? (
-            <View style={styles.bullet}>
-              <Text style={styles.bulletDot}>•</Text>
-              <Text style={styles.bulletText}>{proforma.deliveryTerms}</Text>
-            </View>
-          ) : null}
-          {paymentLines.map((line, index) => (
-            <View style={styles.bullet} key={index}>
-              <Text style={styles.bulletDot}>•</Text>
-              <Text style={styles.bulletText}>{line.replace(/^•\s*/, "")}</Text>
-            </View>
-          ))}
-          {company.bankAccount ? (
-            <View style={styles.bullet}>
-              <Text style={styles.bulletDot}>•</Text>
-              <Text style={styles.bulletText}>
-                Bank Account :- {company.bankAccount} {company.bankName}
+              <Text style={styles.totalLabel}>
+                {proforma.vatMode === "INCLUSIVE" ? "Subtotal (excl. VAT)" : "Subtotal"}
               </Text>
+              <Text style={styles.totalValue}>{money(proforma.subtotal)}</Text>
             </View>
-          ) : null}
-        </View>
+            {proforma.vatMode === "NONE" ? (
+              <View style={styles.totalRow}>
+                <Text style={styles.totalLabel}>VAT</Text>
+                <Text style={styles.totalValue}>Not included</Text>
+              </View>
+            ) : (
+              <View style={styles.totalRow}>
+                <Text style={styles.totalLabel}>VAT ({proforma.vatRate}%)</Text>
+                <Text style={styles.totalValue}>{money(proforma.vatAmount)}</Text>
+              </View>
+            )}
+            <View style={styles.grandRow}>
+              <Text style={styles.grandLabel}>TOTAL ({currency})</Text>
+              <Text style={styles.grandValue}>{money(proforma.total)}</Text>
+            </View>
+          </View>
 
-        <Text style={styles.thankYou}>
-          Thank you and looking forward to a productive working relationship.
-        </Text>
+          {proforma.notes ? <Text style={styles.freeNote}>{proforma.notes}</Text> : null}
 
-        <View style={styles.signature}>
-          <Text style={styles.signatureLabel}>Best Regards,</Text>
-          <Text style={styles.signatureName}>{company.signatureName}</Text>
-          <Text style={styles.signatureTitle}>{company.signatureTitle}</Text>
-        </View>
-        </View>
+          <View style={styles.notes}>
+            <View style={styles.bullet}>
+              <Text style={styles.bulletDot}>•</Text>
+              <Text style={styles.bulletText}>{vatLine}</Text>
+            </View>
+            {proforma.deliveryTerms ? (
+              <View style={styles.bullet}>
+                <Text style={styles.bulletDot}>•</Text>
+                <Text style={styles.bulletText}>{proforma.deliveryTerms}</Text>
+              </View>
+            ) : null}
+            {paymentLines.map((line, index) => (
+              <View style={styles.bullet} key={index}>
+                <Text style={styles.bulletDot}>•</Text>
+                <Text style={styles.bulletText}>{line.replace(/^•\s*/, "")}</Text>
+              </View>
+            ))}
+            {company.bankAccount ? (
+              <View style={styles.bullet}>
+                <Text style={styles.bulletDot}>•</Text>
+                <Text style={styles.bulletText}>
+                  Bank Account :- {company.bankAccount} {company.bankName}
+                </Text>
+              </View>
+            ) : null}
+          </View>
 
-        <View style={styles.footer} fixed>
-          <Text style={styles.footerLine}>Address:- {company.address1}</Text>
-          <Text style={styles.footerLine}>{company.address2}</Text>
-          <Text style={styles.footerLine}>
-            Tel: {company.phone1}
-            {company.phone2 ? `, ${company.phone2}` : ""}
-            {company.fax ? ` Fax: ${company.fax}` : ""}
+          <Text style={styles.thankYou}>
+            Thank you and looking forward to a productive working relationship.
           </Text>
-          <Text style={styles.footerLine}>
-            Vat No. {company.vatNumber} Tin No. {company.tin}
-            {company.website ? ` · ${company.website}` : ""}
-          </Text>
-          {data.poEmail ? (
-            <Text style={styles.footerLine}>Purchase orders: {data.poEmail}</Text>
-          ) : null}
+
+          <View style={styles.signature}>
+            <Text style={styles.signatureLabel}>Best Regards,</Text>
+            <Text style={styles.signatureName}>{company.signatureName}</Text>
+            <Text style={styles.signatureTitle}>{company.signatureTitle}</Text>
+          </View>
         </View>
 
         <Text
           style={styles.pageNumber}
           fixed
-          render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`}
+          render={({ pageNumber, totalPages }) =>
+            totalPages > 1 ? `Page ${pageNumber} of ${totalPages}` : ""
+          }
         />
       </Page>
     </Document>
